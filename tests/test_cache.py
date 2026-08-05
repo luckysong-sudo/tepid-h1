@@ -26,11 +26,11 @@ class AttentionCacheTests(unittest.TestCase):
     def test_update_empty_cache(self):
         from tepid_h1.modeling.cache import AttentionCache
         cache = AttentionCache()
-        k_new = torch.randn(1, 2, 3, 8)
-        v_new = torch.randn(1, 2, 3, 8)
+        k_new = torch.randn(1, 3, 2, 8)
+        v_new = torch.randn(1, 3, 2, 8)
         k_out, v_out = cache.update(k_new, v_new)
-        self.assertEqual(k_out.shape, (1, 2, 3, 8))
-        self.assertEqual(cache.seq_len, 2)
+        self.assertEqual(k_out.shape, (1, 3, 2, 8))
+        self.assertEqual(cache.seq_len, 3)
 
     def test_update_appends_to_cache(self):
         from tepid_h1.modeling.cache import AttentionCache
