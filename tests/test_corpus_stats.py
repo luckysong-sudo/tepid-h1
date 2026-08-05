@@ -2,6 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+_EXAMPLE_CORPUS = _PROJECT_ROOT / "configs" / "paired_corpus.example.jsonl"
+
 from tepid_h1.data import (
     CorpusStats,
     SplitIsolationReport,
@@ -18,7 +21,7 @@ class CorpusStatsTests(unittest.TestCase):
         return path
 
     def test_summarize_example_paired_corpus(self):
-        stats = summarize_paired_corpus("configs/paired_corpus.example.jsonl")
+        stats = summarize_paired_corpus(_EXAMPLE_CORPUS)
         self.assertIsInstance(stats, CorpusStats)
         self.assertEqual(stats.record_count, 6)
         self.assertEqual(stats.source_ids, ("synthetic-fixture-v1",))
@@ -96,7 +99,7 @@ class CorpusStatsTests(unittest.TestCase):
                 summarize_paired_corpus(path)
 
     def test_load_paired_corpus_records_returns_raw_dicts(self):
-        records = load_paired_corpus_records("configs/paired_corpus.example.jsonl")
+        records = load_paired_corpus_records(_EXAMPLE_CORPUS)
         self.assertEqual(len(records), 6)
         self.assertIn("id", records[0])
         self.assertIn("token_ids", records[0])
@@ -104,7 +107,7 @@ class CorpusStatsTests(unittest.TestCase):
     def test_to_dict_is_serializable(self):
         import json
 
-        stats = summarize_paired_corpus("configs/paired_corpus.example.jsonl")
+        stats = summarize_paired_corpus(_EXAMPLE_CORPUS)
         payload = json.dumps(stats.to_dict(), ensure_ascii=False)
         self.assertIn("record_count", payload)
 
@@ -159,9 +162,8 @@ class CorpusStatsTests(unittest.TestCase):
             self.assertEqual(report.shared_record_ids, ("r1",))
 
     def test_check_paired_corpus_isolation_rejects_same_file(self):
-        path = "configs/paired_corpus.example.jsonl"
         with self.assertRaisesRegex(ValueError, "must be different"):
-            check_paired_corpus_isolation(path, path)
+            check_paired_corpus_isolation(_EXAMPLE_CORPUS, _EXAMPLE_CORPUS)
 
     def test_split_isolation_report_to_dict(self):
         import json

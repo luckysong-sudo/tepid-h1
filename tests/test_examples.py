@@ -5,14 +5,14 @@ from unittest.mock import MagicMock, patch
 
 class TrainExampleTests(unittest.TestCase):
     def test_import_examples(self):
-        from examples import train_example
-        self.assertTrue(hasattr(train_example, 'main'))
+        from examples.train_example import main
+        self.assertTrue(callable(main))
 
 
 class AgentExampleTests(unittest.TestCase):
     def test_import_examples(self):
-        from examples import agent_example
-        self.assertTrue(hasattr(agent_example, 'main'))
+        from examples.agent_example import main
+        self.assertTrue(callable(main))
 
     @patch('examples.agent_example.AgentRuntime')
     def test_agent_example_runs(self, mock_runtime):

@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
 
 class CLIParserTests(unittest.TestCase):
     def test_plan_command(self):
@@ -265,7 +267,7 @@ class CLIIntegrationTests(unittest.TestCase):
         from tepid_h1.cli import main
 
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False, mode='w') as f:
-            with open('configs/data_inventory.example.json', 'r') as g:
+            with open(_PROJECT_ROOT / "configs" / "data_inventory.example.json", 'r') as g:
                 f.write(g.read())
             f.flush()
             inventory_path = f.name
