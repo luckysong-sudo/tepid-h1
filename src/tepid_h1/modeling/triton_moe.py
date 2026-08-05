@@ -6,6 +6,7 @@ that replaces the Python reference implementation with a GPU-accelerated version
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 import torch
 import torch.nn.functional as F
@@ -44,7 +45,7 @@ class TritonRoutedMoE(nn.Module):
     version that uses batched operations for efficiency.
     """
     
-    def __init__(self, config):
+    def __init__(self, config: Any) -> None:
         super().__init__()
         self.num_experts = config.moe_num_experts
         self.top_k = config.moe_top_k
@@ -117,7 +118,7 @@ class TritonSwiGLU(nn.Module):
         return self.down(F.silu(gate) * value)
 
 
-def create_triton_moe(config) -> TritonRoutedMoE:
+def create_triton_moe(config: Any) -> TritonRoutedMoE:
     """Factory function to create a Triton MoE module."""
     return TritonRoutedMoE(config)
 

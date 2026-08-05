@@ -27,7 +27,7 @@ try:
 except ImportError:
     _HAS_TRITON = False
 
-if _HAS_TRITON:
+if _HAS_TRITON:  # type: ignore[constant-condition]
     from .triton_attention import TritonGQAAttention, create_triton_gqa_attention
     from .triton_backend import (
         BackendConfig,
@@ -71,39 +71,39 @@ if _HAS_TRITON:
         "get_backend_info",
         "hybrid_parameter_estimate",
     ]
-else:
-    # Stubs for Triton classes when triton is not available
-    class TritonGatedDeltaMemory:
+else:  # type: ignore[constant-condition]
+    # Stubs for Triton classes when triton is not installed
+    class TritonGatedDeltaMemory:  # type: ignore[no-redef]
         """Stub class when triton is not installed."""
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs):  # type: ignore[misc, override]
             raise ImportError("Triton is not installed. Install with: pip install triton")
-    class TritonGQAAttention:
+    class TritonGQAAttention:  # type: ignore[no-redef]
         """Stub class when triton is not installed."""
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs):  # type: ignore[misc, override]
             raise ImportError("Triton is not installed. Install with: pip install triton")
-    class TritonRoutedMoE:
+    class TritonRoutedMoE:  # type: ignore[no-redef]
         """Stub class when triton is not installed."""
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs):  # type: ignore[misc, override]
             raise ImportError("Triton is not installed. Install with: pip install triton")
-    class MoERouterStats:
+    class MoERouterStats:  # type: ignore[no-redef]
         """Stub class when triton is not installed."""
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs):  # type: ignore[misc, override]
             raise ImportError("Triton is not installed. Install with: pip install triton")
-    class BackendConfig:
+    class BackendConfig:  # type: ignore[no-redef]
         """Stub class when triton is not installed."""
-    class BackendType:
+    class BackendType:  # type: ignore[no-redef]
         """Stub class when triton is not installed."""
-    def create_triton_delta_memory(*args, **kwargs):
+    def create_triton_delta_memory(*args, **kwargs):  # type: ignore[misc]
         raise ImportError("Triton is not installed")
-    def create_triton_gqa_attention(*args, **kwargs):
+    def create_triton_gqa_attention(*args, **kwargs):  # type: ignore[misc]
         raise ImportError("Triton is not installed")
-    def create_triton_moe(*args, **kwargs):
+    def create_triton_moe(*args, **kwargs):  # type: ignore[misc]
         raise ImportError("Triton is not installed")
-    def create_sequence_mixer(*args, **kwargs):
+    def create_sequence_mixer(*args, **kwargs):  # type: ignore[misc]
         raise ImportError("Triton is not installed")
-    def create_channel_mixer(*args, **kwargs):
+    def create_channel_mixer(*args, **kwargs):  # type: ignore[misc]
         raise ImportError("Triton is not installed")
-    def get_backend_info(*args, **kwargs):
+    def get_backend_info(*args, **kwargs):  # type: ignore[misc]
         return {"backend": "reference", "cuda_available": False}
 
     __all__ = [

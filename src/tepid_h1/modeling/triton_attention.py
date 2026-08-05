@@ -7,6 +7,7 @@ FlashAttention-style fused operations.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 import torch
 import torch.nn.functional as F
@@ -28,7 +29,7 @@ class TritonGQAAttention(nn.Module):
     computation on GPU.
     """
     
-    def __init__(self, config, *, local_window: int | None = None):
+    def __init__(self, config: Any, *, local_window: int | None = None) -> None:
         super().__init__()
         self.num_query_heads = config.num_query_heads
         self.num_kv_heads = config.num_kv_heads
@@ -67,7 +68,7 @@ class TritonGQAAttention(nn.Module):
             device=x.device,
             dtype=torch.float32,
         )
-        angles = torch.outer(positions, self.rotary_inv_frequency.to(torch.float32))
+        angles = torch.outer(positions, self.rotary_inv_frequency.to(torch.float32))  # type: ignore[arg-type]
         cosine = angles.cos()[None, None].to(dtype=x.dtype)
         sine = angles.sin()[None, None].to(dtype=x.dtype)
         even = x[..., 0::2]
@@ -179,6 +180,6 @@ class TritonGQAAttention(nn.Module):
         )
 
 
-def create_triton_gqa_attention(config, *, local_window: int | None = None) -> TritonGQAAttention:
+def create_triton_gqa_attention(config: Any, *, local_window: int | None = None) -> TritonGQAAttention:
     """Factory function to create a Triton GQA Attention module."""
     return TritonGQAAttention(config, local_window=local_window)

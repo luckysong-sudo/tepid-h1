@@ -5,6 +5,8 @@ replaces the Python reference loop with a GPU-accelerated version.
 """
 from __future__ import annotations
 
+from typing import Any
+
 import torch
 import triton
 import triton.language as tl
@@ -63,7 +65,7 @@ class TritonGatedDeltaMemory(torch.nn.Module):
     that processes all timesteps in a fused operation.
     """
     
-    def __init__(self, config):
+    def __init__(self, config: Any) -> None:
         super().__init__()
         self.config = config
         self.num_heads = config.num_query_heads
@@ -181,6 +183,6 @@ class TritonGatedDeltaMemory(torch.nn.Module):
         return self.out_proj(mixed), state
 
 
-def create_triton_delta_memory(config) -> TritonGatedDeltaMemory:
+def create_triton_delta_memory(config: Any) -> TritonGatedDeltaMemory:
     """Factory function to create a Triton Delta Memory module."""
     return TritonGatedDeltaMemory(config)
