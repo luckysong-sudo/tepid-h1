@@ -1,0 +1,142 @@
+"""Triton backend usage example for Tepid-H1."""
+from __future__ import annotations
+
+import torch
+
+from tepid_h1 import (
+    TepidH1Config,
+    TepidH1CausalLM,
+    BackendConfig,
+    BackendType,
+    get_backend_info,
+    create_sequence_mixer,
+    create_channel_mixer,
+    SequenceMixer,
+    ChannelMixer,
+)
+
+
+def demo_backend_selection() -> None:
+    """Demonstrate backend selection."""
+    print("=" * 50)
+    print("Tepid-H1 Backend Selection Demo")
+    print("=" * 50)
+    
+    config = TepidH1Config.smoke()
+    
+    # Check available backends
+    info = get_backend_info()
+    print(f"\nBackend info: {info}")
+    
+    # Demo reference backend
+    print("\n1. Reference Backend:")
+    ref_config = BackendConfig(backend=BackendType.REFERENCE)
+    delta_ref = create_sequence_mixer(config, SequenceMixer.DELTA, ref_config)
+    print(f"   Delta: {type(delta_ref).__name__}")
+    
+    # Demo auto backend (selects based on CUDA availability)
+    print("\n2. Auto Backend:")
+    auto_config = BackendConfig(backend=BackendType.AUTO)
+    delta_auto = create_sequence_mixer(config, SequenceMixer.DELTA, auto_config)
+    print(f"   Delta: {type(delta_auto).__name__}")
+    
+    # Demo triton backend (requires CUDA)
+    if torch.cuda.is_available():
+        print("\n3. Triton Backend (CUDA available):")
+        triton_config = BackendConfig(backend=BackendType.TRITON)
+        delta_triton = create_sequence_mixer(config, SequenceMixer.DELTA, triton_config)
+        print(f"   Delta: {type(delta_triton).__name__}")
+    else:
+        print("\n3. Triton Backend: Not available (no CUDA)")
+
+
+def demo_model_creation() -> None:
+    """Demonstrate model creation with different backends."""
+    print("\n" + "=" * 50)
+    print("Model Creation Demo")
+    print("=" * 50)
+    
+    config = TepidH1Config.smoke()
+    
+    # Reference model
+    print("\n1. Creating reference model...")
+    model_ref = TepidH1CausalLM(config)
+    print(f"   Model type: {type(model_ref).__name__}")
+    
+    # Test forward pass
+    input_ids = torch.randint(0, config.vocab_size, (2, 8))
+    output = model_ref(input_ids)
+    print(f"   Output shape: {output.logits.shape}")
+    print(f"   Delta states: {len(output.delta_states)}")
+    print(f"   Attention states: {len(output.attention_states)}")
+
+
+def demo_triton_components() -> None:
+    """Demonstrate Triton components."""
+    print("\n" + "=" * 50)
+    print("Triton Components Demo")
+    print("=" * 50)
+    
+    from tepid_h1.modeling import TritonGatedDeltaMemory, TritonGQAAttention, TritonRoutedMoE
+    from tepid_h1.config import TepidH1Config
+    
+    config = TepidH1Config.smoke()
+    
+    # Delta Memory
+    print("\n1. Triton Gated Delta Memory:")
+    delta = TritonGatedDeltaMemory(config)
+    print(f"   Created: {type(delta).__name__}")
+    
+    # GQA Attention
+    print("\n2. Triton GQA Attention:")
+    attn = TritonGQAAttention(config, local_window=config.local_window)
+    print(f"   Created: {type(attn).__name__}")
+    
+    # MoE
+    print("\n3. Triton Routed MoE:")
+    moe = TritonRoutedMoE(config)
+    print(f"   Created: {type(moe).__name__}")
+
+
+def demo_moe_router_stats() -> None:
+    """Demonstrate MoE router statistics."""
+    print("\n" + "=" * 50)
+    print("MoE Router Stats Demo")
+    print("=" * 50)
+    
+    from tepid_h1.modeling import MoERouterStats
+    import torch
+    
+    # Balanced routing
+    stats_balanced = MoERouterStats(
+        expert_counts=torch.tensor([10, 10, 10, 10]),
+        router_probabilities=torch.empty(0),
+    )
+    report = stats_balanced.balance_report(max_load_cv=0.25)
+    print(f"\nBalanced routing: passed={report['passed']}, active_experts={report['active_experts']}")
+    
+    # Unbalanced routing
+    stats_unbalanced = MoERouterStats(
+        expert_counts=torch.tensor([40, 0, 0, 0]),
+        router_probabilities=torch.empty(0),
+    )
+    report = stats_unbalanced.balance_report(max_load_cv=0.25)
+    print(f"Unbalanced routing: passed={report['passed']}, active_experts={report['active_experts']}")
+
+
+def main() -> int:
+    """Run all demos."""
+    demo_backend_selection()
+    demo_model_creation()
+    demo_triton_components()
+    demo_moe_router_stats()
+    
+    print("\n" + "=" * 50)
+    print("All demos completed!")
+    print("=" * 50)
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())

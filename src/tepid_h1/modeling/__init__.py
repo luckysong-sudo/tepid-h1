@@ -1,0 +1,141 @@
+"""PyTorch correctness reference and Triton-optimized modules for Tepid-H1."""
+
+from .baseline import (
+    TransformerBaselineCausalLM,
+    TransformerBaselineConfig,
+    TransformerBaselineModel,
+    baseline_parameter_estimate,
+    comparison_report,
+    hybrid_parameter_estimate,
+)
+from .layers import (
+    AttentionState,
+    GatedDeltaMemoryEager,
+    GatedDeltaMemoryReference,
+    GlobalSparseAttentionReference,
+    GQAAttentionNative,
+    GQAAttentionReference,
+    RoutedMoEReference,
+    SwiGLU,
+)
+from .model import TepidH1CausalLM, TepidH1Model, TepidH1Output
+
+# Lazy Triton imports - only available if triton is installed
+try:
+    import triton  # noqa: F401
+    _HAS_TRITON = True
+except ImportError:
+    _HAS_TRITON = False
+
+if _HAS_TRITON:
+    from .triton_attention import TritonGQAAttention, create_triton_gqa_attention
+    from .triton_backend import (
+        BackendConfig,
+        BackendType,
+        create_channel_mixer,
+        create_sequence_mixer,
+        get_backend_info,
+    )
+    from .triton_delta import TritonGatedDeltaMemory, create_triton_delta_memory
+    from .triton_moe import MoERouterStats, TritonRoutedMoE, create_triton_moe
+    __all__ = [
+        # Reference modules
+        "AttentionState",
+        "GQAAttentionNative",
+        "GQAAttentionReference",
+        "GatedDeltaMemoryEager",
+        "GatedDeltaMemoryReference",
+        "GlobalSparseAttentionReference",
+        "RoutedMoEReference",
+        "SwiGLU",
+        "TepidH1CausalLM",
+        "TepidH1Model",
+        "TepidH1Output",
+        "TransformerBaselineCausalLM",
+        "TransformerBaselineConfig",
+        "TransformerBaselineModel",
+        "baseline_parameter_estimate",
+        "comparison_report",
+        "hybrid_parameter_estimate",
+        # Triton-optimized modules
+        "TritonGatedDeltaMemory",
+        "TritonGQAAttention",
+        "TritonRoutedMoE",
+        "MoERouterStats",
+        "BackendConfig",
+        "BackendType",
+        "create_triton_delta_memory",
+        "create_triton_gqa_attention",
+        "create_triton_moe",
+        "create_sequence_mixer",
+        "create_channel_mixer",
+        "get_backend_info",
+    ]
+else:
+    # Stubs for Triton classes when triton is not available
+    class TritonGatedDeltaMemory:
+        """Stub class when triton is not installed."""
+        def __init__(self, *args, **kwargs):
+            raise ImportError("Triton is not installed. Install with: pip install triton")
+    class TritonGQAAttention:
+        """Stub class when triton is not installed."""
+        def __init__(self, *args, **kwargs):
+            raise ImportError("Triton is not installed. Install with: pip install triton")
+    class TritonRoutedMoE:
+        """Stub class when triton is not installed."""
+        def __init__(self, *args, **kwargs):
+            raise ImportError("Triton is not installed. Install with: pip install triton")
+    class MoERouterStats:
+        """Stub class when triton is not installed."""
+        def __init__(self, *args, **kwargs):
+            raise ImportError("Triton is not installed. Install with: pip install triton")
+    class BackendConfig:
+        """Stub class when triton is not installed."""
+    class BackendType:
+        """Stub class when triton is not installed."""
+    def create_triton_delta_memory(*args, **kwargs):
+        raise ImportError("Triton is not installed")
+    def create_triton_gqa_attention(*args, **kwargs):
+        raise ImportError("Triton is not installed")
+    def create_triton_moe(*args, **kwargs):
+        raise ImportError("Triton is not installed")
+    def create_sequence_mixer(*args, **kwargs):
+        raise ImportError("Triton is not installed")
+    def create_channel_mixer(*args, **kwargs):
+        raise ImportError("Triton is not installed")
+    def get_backend_info(*args, **kwargs):
+        return {"backend": "reference", "cuda_available": False}
+
+    __all__ = [
+        # Reference modules
+        "AttentionState",
+        "GQAAttentionNative",
+        "GQAAttentionReference",
+        "GatedDeltaMemoryEager",
+        "GatedDeltaMemoryReference",
+        "GlobalSparseAttentionReference",
+        "RoutedMoEReference",
+        "SwiGLU",
+        "TepidH1CausalLM",
+        "TepidH1Model",
+        "TepidH1Output",
+        "TransformerBaselineCausalLM",
+        "TransformerBaselineConfig",
+        "TransformerBaselineModel",
+        "baseline_parameter_estimate",
+        "comparison_report",
+        "hybrid_parameter_estimate",
+        # Triton stubs
+        "TritonGatedDeltaMemory",
+        "TritonGQAAttention",
+        "TritonRoutedMoE",
+        "MoERouterStats",
+        "BackendConfig",
+        "BackendType",
+        "create_triton_delta_memory",
+        "create_triton_gqa_attention",
+        "create_triton_moe",
+        "create_sequence_mixer",
+        "create_channel_mixer",
+        "get_backend_info",
+    ]

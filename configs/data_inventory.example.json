@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "inventory_id": "tepid-h1-m0-synthetic-example",
+  "owner": "Tepid-H1 Data",
+  "generated_at": "2026-07-29T00:00:00Z",
+  "sources": [
+    {
+      "id": "synthetic-fixture-v1",
+      "name": "Synthetic governed paired-experiment fixture",
+      "uri": "repo://configs/paired_corpus.example.jsonl",
+      "snapshot": "v1",
+      "sha256": "882c60467be6da41b53ec15a650d25d5e3f612c2e32da332bb258bb36e76aa0b",
+      "license_id": "CC0-1.0",
+      "license_category": "public_domain",
+      "commercial_use": true,
+      "rights_evidence": "docs/M0_DATA_GOVERNANCE.md#synthetic-fixture",
+      "languages": ["zh", "en"],
+      "domains": ["synthetic", "code"],
+      "estimated_tokens": 72,
+      "pii_status": "absent",
+      "quality_status": "accepted"
+    },
+    {
+      "id": "synthetic-validation-v1",
+      "name": "Synthetic governed held-out validation fixture",
+      "uri": "repo://configs/validation_corpus.example.jsonl",
+      "snapshot": "v1",
+      "sha256": "6a69b14d8f3b39bddf2d3eb9d4cc4198d20ec9043ade8af2bf61fc8a8d07d753",
+      "license_id": "CC0-1.0",
+      "license_category": "public_domain",
+      "commercial_use": true,
+      "rights_evidence": "docs/M0_DATA_GOVERNANCE.md#synthetic-fixture",
+      "languages": ["zh", "en"],
+      "domains": ["synthetic", "code"],
+      "estimated_tokens": 36,
+      "pii_status": "absent",
+      "quality_status": "accepted"
+    }
+  ],
+  "repository_decontamination": {
+    "status": "complete",
+    "method": "Exact hash comparison against synthetic held-out fixtures",
+    "benchmark_sets": ["synthetic-ci-heldout-v1"],
+    "report_uri": "docs/M0_DATA_GOVERNANCE.md#repository-decontamination",
+    "completed_at": "2026-07-29T00:00:00Z"
+  }
+}
