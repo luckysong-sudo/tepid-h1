@@ -120,8 +120,7 @@ class TestMixedPrecisionManager:
         manager = MixedPrecisionManager(config)
 
         with manager.autocast_context():
-            x = torch.randn(2, 3)
-            # Should run without error on CPU
+            torch.randn(2, 3)
 
     def test_autocast_context_enabled_fp32(self):
         from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager

@@ -266,7 +266,7 @@ class TestInferenceLoRAIntegration:
     def test_lora_weight_property(self, simple_model):
         """Test LoRA weight property with merge_weights disabled."""
         config = LoRAConfig(r=4, lora_alpha=8.0, merge_weights=False)
-        adapter = apply_lora(simple_model, config)
+        apply_lora(simple_model, config)
 
         for child in simple_model.modules():
             if hasattr(child, 'lora_A'):

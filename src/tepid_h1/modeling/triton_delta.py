@@ -97,7 +97,7 @@ class TritonGatedDeltaMemory(torch.nn.Module):
     def forward(self, x: torch.Tensor, state: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
         import torch.nn.functional as F
         
-        batch_size, sequence_length, hidden_size = x.shape
+        batch_size, sequence_length, _ = x.shape
         projected = self.in_proj(x).view(
             batch_size, sequence_length, self.num_heads, 6, self.head_dim,
         )

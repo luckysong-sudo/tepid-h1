@@ -151,7 +151,7 @@ class TestAuditInventory:
     def test_load_inventory_invalid_json(self, tmp_path: Path) -> None:
         path = tmp_path / "inventory.json"
         path.write_text("not json")
-        with pytest.raises(Exception):
+        with pytest.raises((json.JSONDecodeError, ValueError)):
             load_inventory(path)
 
     def test_load_inventory_root_not_dict(self, tmp_path: Path) -> None:

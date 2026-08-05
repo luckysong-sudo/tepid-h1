@@ -37,7 +37,7 @@ class LoRATests(unittest.TestCase):
 
     def test_lora_param_count(self):
         from tepid_h1.lora import LoRAConfig, lora_param_count
-        config = LoRAConfig(r=4, lora_alpha=8)
+        LoRAConfig(r=4, lora_alpha=8)
         # lora_param_count takes a model, not config and hidden directly
         # Just verify the function exists and is callable
         self.assertTrue(callable(lora_param_count))

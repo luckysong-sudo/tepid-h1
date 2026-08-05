@@ -265,7 +265,8 @@ class CLIIntegrationTests(unittest.TestCase):
         from tepid_h1.cli import main
 
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False, mode='w') as f:
-            f.write(open('configs/data_inventory.example.json').read())
+            with open('configs/data_inventory.example.json', 'r') as g:
+                f.write(g.read())
             f.flush()
             inventory_path = f.name
 
@@ -299,9 +300,8 @@ class CLIIntegrationTests(unittest.TestCase):
         from tepid_h1.cli import build_parser
 
         parser = build_parser()
-        with self.assertRaises(SystemExit):
-            with patch.object(sys, "argv", ["tepid-h1", "--version"]):
-                parser.parse_args()
+        with self.assertRaises(SystemExit), patch.object(sys, "argv", ["tepid-h1", "--version"]):
+            parser.parse_args()
 
     def test_delta_validate_skip_gradients_produces_report(self):
         import json

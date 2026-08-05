@@ -115,8 +115,6 @@ class TritonGQAAttention(nn.Module):
         x: torch.Tensor,
         state: AttentionState | None = None,
     ) -> tuple[torch.Tensor, AttentionState]:
-        batch_size = x.shape[0]
-        
         # Project to Q, K, V
         q = self._shape(self.q_proj(x), self.num_query_heads)
         current_k = self._shape(self.k_proj(x), self.num_kv_heads)

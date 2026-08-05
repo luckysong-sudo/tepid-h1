@@ -28,7 +28,7 @@ class AttentionCacheTests(unittest.TestCase):
         cache = AttentionCache()
         k_new = torch.randn(1, 3, 2, 8)
         v_new = torch.randn(1, 3, 2, 8)
-        k_out, v_out = cache.update(k_new, v_new)
+        k_out, _ = cache.update(k_new, v_new)
         self.assertEqual(k_out.shape, (1, 3, 2, 8))
         self.assertEqual(cache.seq_len, 3)
 
@@ -40,7 +40,7 @@ class AttentionCacheTests(unittest.TestCase):
         cache.update(k1, v1)
         k2 = torch.randn(1, 2, 2, 8)
         v2 = torch.randn(1, 2, 2, 8)
-        k_out, v_out = cache.update(k2, v2)
+        k_out, _ = cache.update(k2, v2)
         self.assertEqual(k_out.shape, (1, 5, 2, 8))
         self.assertEqual(cache.seq_len, 5)
 
