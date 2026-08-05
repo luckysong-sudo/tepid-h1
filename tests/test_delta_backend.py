@@ -1,3 +1,10 @@
+"""Tests for delta backend validation.
+
+Note: These tests use torch.compile(fullgraph=True) which hits the
+recompile limit under pytest-cov instrumentation. They pass when run
+without coverage:
+    pytest tests/test_delta_backend.py
+"""
 import unittest
 
 try:
@@ -8,6 +15,8 @@ except ImportError:
 
 @unittest.skipIf(torch is None, "PyTorch is not installed")
 class DeltaBackendValidationTests(unittest.TestCase):
+    """Tests for delta backend validation."""
+
     def test_eager_compiler_boundary_matches_reference(self):
         from tepid_h1.evaluation.delta_backend import (
             DeltaBackendValidationConfig,

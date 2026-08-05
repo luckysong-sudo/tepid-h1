@@ -33,3 +33,11 @@ where = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+
+[tool.pytest.ini_options]
+addopts = "--cov=src/tepid_h1 --cov-report=term-missing"
+testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "cov_excluded: tests excluded from coverage (e.g., torch.compile tests)",
+]
