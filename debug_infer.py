@@ -1,6 +1,7 @@
 import torch
+
 from tepid_h1.config import TepidH1Config
-from tepid_h1.inference import InferenceEngine, GenerateConfig
+from tepid_h1.inference import GenerateConfig, InferenceEngine
 from tepid_h1.modeling import TepidH1CausalLM
 
 config = TepidH1Config.smoke()

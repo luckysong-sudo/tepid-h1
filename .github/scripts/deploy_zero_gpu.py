@@ -187,7 +187,7 @@ def wait_for_quality_api(hf_token: str, timeout_seconds: int = 300) -> Client:
             endpoints = client.view_api(return_format="dict").get("named_endpoints", {})
             if REMOTE_GATE_API in endpoints:
                 return client
-        except Exception as error:
+        except BaseException as error:  # noqa: BLE001
             last_error = error
         time.sleep(10)
     raise TimeoutError(f"remote quality API did not become ready: {last_error}")
@@ -201,7 +201,7 @@ def run_quality_gate(client: Client, report_path: Path) -> dict[str, Any]:
     if isinstance(report, str):
         report = json.loads(report)
     if not isinstance(report, dict):
-        raise RuntimeError("remote quality report is not a JSON object")
+        raise TypeError("remote quality report is not a JSON object")
     report_path.write_text(
         f"{json.dumps(report, ensure_ascii=False, indent=2)}\n",
         encoding="utf-8",
@@ -222,7 +222,7 @@ def run_performance_benchmark(client: Client, report_path: Path) -> dict[str, An
     if isinstance(report, str):
         report = json.loads(report)
     if not isinstance(report, dict):
-        raise RuntimeError("remote performance report is not a JSON object")
+        raise TypeError("remote performance report is not a JSON object")
     report_path.write_text(
         f"{json.dumps(report, ensure_ascii=False, indent=2)}\n",
         encoding="utf-8",
@@ -260,7 +260,7 @@ def append_summary(
         ratio = paired.get("baseline_over_hybrid_tokens_per_second", {})
         lines.extend(
             [
-                f"- Performance benchmark: `5x3 BF16 completed`",
+                "- Performance benchmark: `5x3 BF16 completed`",
                 f"- Baseline/hybrid throughput ratio: `{ratio.get('geometric_mean')}`",
                 f"- Ratio 95% CI: `[{ratio.get('ci95_low')}, {ratio.get('ci95_high')}]`",
             ]
