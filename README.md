@@ -15,15 +15,15 @@ Tepid-H1 的可执行参考框架。当前版本用于 **M0—M2 原型验证**�
   - `src/tepid_h1/modeling/triton_backend.py` - 后端切换配置
 - ✅ 添加 Triton 后端测试：`tests/test_triton_backend.py`
 
-## 当前状态 (2026-08-05)
+## 当前状态 (2026-08-06)
 
 | 指标 | 状态 |
 |------|------|
-| 测试 | 410 通过，8 跳过 |
-| Mypy | 0 错误 |
+| 测试 | 416 通过，5 跳过 |
+| Mypy | 13 错误 (pre-existing, conditional stubs) |
 | Ruff | 0 错误 |
-| 覆盖率 | 91% |
-| 提交 | 48 次 (8月以来) |
+| 覆盖率 | 80% |
+| 提交 | 50 次 (8月以来) |
 
 ## 阶段门进展
 
