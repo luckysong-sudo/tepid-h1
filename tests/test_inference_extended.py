@@ -94,6 +94,7 @@ class TopKFilterTests(unittest.TestCase):
 
     def test_top_k_filter_enabled(self):
         import torch
+
         from tepid_h1.inference import _top_k_filter
 
         logits = torch.tensor([[1.0, 2.0, 3.0, 4.0, 5.0]])
@@ -105,6 +106,7 @@ class TopKFilterTests(unittest.TestCase):
 
     def test_top_k_filter_disabled(self):
         import torch
+
         from tepid_h1.inference import _top_k_filter
 
         logits = torch.tensor([[1.0, 2.0, 3.0]])
@@ -117,6 +119,7 @@ class TopPFilterTests(unittest.TestCase):
 
     def test_top_p_filter(self):
         import torch
+
         from tepid_h1.inference import _top_p_filter
 
         logits = torch.tensor([[0.1, 0.2, 0.3, 0.4]])
@@ -126,6 +129,7 @@ class TopPFilterTests(unittest.TestCase):
 
     def test_top_p_filter_disabled(self):
         import torch
+
         from tepid_h1.inference import _top_p_filter
 
         logits = torch.tensor([[1.0, 2.0, 3.0]])
@@ -138,6 +142,7 @@ class RepetitionPenaltyTests(unittest.TestCase):
 
     def test_repetition_penalty_applied(self):
         import torch
+
         from tepid_h1.inference import _apply_repetition_penalty
 
         logits = torch.tensor([[1.0, 2.0, 3.0]])
@@ -147,6 +152,7 @@ class RepetitionPenaltyTests(unittest.TestCase):
 
     def test_repetition_penalty_no_penalty_for_infinitely_high(self):
         import torch
+
         from tepid_h1.inference import _apply_repetition_penalty
 
         logits = torch.tensor([[0.0, 0.0, 0.0]])
@@ -160,6 +166,7 @@ class DecodeTextTests(unittest.TestCase):
 
     def test_decode_text_invalid_tokenizer(self):
         import torch
+
         from tepid_h1.inference import decode_text
 
         with self.assertRaises(AttributeError):
