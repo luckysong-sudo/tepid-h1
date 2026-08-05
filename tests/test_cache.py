@@ -111,7 +111,7 @@ class AttentionCacheTests(unittest.TestCase):
         v = torch.randn(1, 2, 8)
         # This test checks that 3D tensors are accepted (batch, seq, hidden)
         # The implementation requires at least 3D, which is satisfied here
-        k_out, v_out = cache.update(k, v)
+        k_out, _ = cache.update(k, v)
         self.assertEqual(k_out.shape, (1, 2, 8))
 
     def test_update_batch_mismatch(self):
@@ -154,7 +154,7 @@ class AttentionCacheTests(unittest.TestCase):
         cache.update(k1, v1)
         k2 = torch.randn(1, 2, 2, 8)
         v2 = torch.randn(1, 2, 2, 8)
-        k_out, v_out = cache.update(k2, v2, cache_length=4)
+        k_out, _ = cache.update(k2, v2, cache_length=4)
         self.assertEqual(k_out.shape, (1, 4, 2, 8))
         self.assertEqual(cache.seq_len, 4)
 
