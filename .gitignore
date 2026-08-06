@@ -13,4 +13,3 @@ outputs/
 wandb/
 .coverage
 *.cover
-*.cover
