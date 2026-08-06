@@ -700,7 +700,6 @@ def main() -> int:
         }
         _write_payload(payload, args.report)
         return 0 if report.clean else 7
-    raise AssertionError(f"unsupported command: {args.command}")
 
 
 if __name__ == "__main__":

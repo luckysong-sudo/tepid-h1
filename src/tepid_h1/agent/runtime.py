@@ -124,8 +124,6 @@ class AgentRuntime:
                     ) from exc
                 time.sleep(self._retry_backoff * (2 ** attempt))
 
-        raise AssertionError("retry loop did not execute")
-
     def _record(self, state: RuntimeState, action: AgentAction, result: object) -> None:
         if self.dependencies.telemetry is not None:
             self.dependencies.telemetry.record(state, action, result)
