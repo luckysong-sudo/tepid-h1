@@ -593,6 +593,54 @@ class TrainingTests(unittest.TestCase):
         self.assertIn("model", serialized)
         self.assertIn("vocab_size", serialized["model"])
 
+    def test_save_load_checkpoint_with_scheduler(self):
+        from tepid_h1.config import TepidH1Config
+        from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import WarmupCosineScheduler, load_checkpoint, save_checkpoint
+
+        torch.manual_seed(31)
+        config = TepidH1Config.smoke()
+        model = TepidH1CausalLM(config)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+        scheduler = WarmupCosineScheduler(optimizer, warmup_steps=2, total_steps=10)
+        input_ids = torch.randint(0, config.vocab_size, (1, 6))
+        from tepid_h1.training import causal_lm_train_step
+        causal_lm_train_step(model, input_ids, optimizer)
+        scheduler.step()
+
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / "with_scheduler.pt"
+            save_checkpoint(
+                checkpoint, model=model, optimizer=optimizer, scheduler=scheduler, step=1
+            )
+            restored = TepidH1CausalLM(config)
+            restored_optimizer = torch.optim.AdamW(restored.parameters(), lr=1e-3)
+            restored_scheduler = WarmupCosineScheduler(restored_optimizer, warmup_steps=2, total_steps=10)
+            state = load_checkpoint(checkpoint, model=restored, optimizer=restored_optimizer, scheduler=restored_scheduler)
+            self.assertEqual(state.step, 1)
+
+    def test_load_checkpoint_scheduler_step_mismatch(self):
+        from tepid_h1.config import TepidH1Config
+        from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import WarmupCosineScheduler, load_checkpoint, save_checkpoint
+
+        config = TepidH1Config.smoke()
+        model = TepidH1CausalLM(config)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+        scheduler = WarmupCosineScheduler(optimizer, warmup_steps=2, total_steps=10)
+
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / "mismatch.pt"
+            save_checkpoint(checkpoint, model=model, optimizer=optimizer, scheduler=scheduler, step=1)
+
+            restored = TepidH1CausalLM(config)
+            restored_optimizer = torch.optim.AdamW(restored.parameters(), lr=1e-3)
+            restored_scheduler = WarmupCosineScheduler(restored_optimizer, warmup_steps=2, total_steps=10)
+            # Manually set completed_steps to mismatch
+            restored_scheduler.completed_steps = 5
+            with self.assertRaisesRegex(ValueError, "scheduler step"):
+                load_checkpoint(checkpoint, model=restored, optimizer=restored_optimizer, scheduler=restored_scheduler)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -23,6 +23,36 @@ class DataStatsTests(unittest.TestCase):
                 except PermissionError:
                     pass
 
+    def test_load_corpus_invalid_json(self):
+        from tepid_h1.data import load_corpus
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                f.write('not valid json\n')
+            with self.assertRaisesRegex(ValueError, "invalid JSON"):
+                load_corpus(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+    def test_load_corpus_empty_file(self):
+        from tepid_h1.data.tokenizer_benchmark import load_corpus
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w'):
+                pass  # empty file
+            with self.assertRaisesRegex(ValueError, "at least one sample"):
+                load_corpus(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
     def test_summarize_paired_corpus(self):
         from tepid_h1.data import summarize_paired_corpus
         corpus_path = tempfile.mktemp(suffix='.jsonl')
@@ -58,6 +88,13 @@ class DataStatsTests(unittest.TestCase):
                     Path(corpus_path).unlink()
                 except PermissionError:
                     pass
+
+    def test_corpus_digest_empty(self):
+        from tepid_h1.data import corpus_digest
+        samples = []
+        digest = corpus_digest(samples)
+        self.assertIsInstance(digest, str)
+        self.assertEqual(len(digest), 64)
 
 
 if __name__ == "__main__":

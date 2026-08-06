@@ -236,6 +236,34 @@ class TestSaveQuantizedModel:
         assert "0" in result
         assert "2" in result
 
+    def test_estimate_quantized_size_empty_model(self) -> None:
+        model = nn.Sequential(nn.ReLU(), nn.ReLU())
+        cfg = QuantizationConfig(mode=QuantizationMode.INT8, symmetric=True)
+        sizes = estimate_quantized_size(model, cfg)
+        assert sizes["weight_bytes"] == 0
+        assert sizes["scale_bytes"] == 0
+
+    def test_estimate_quantized_size_with_skip_pattern(self) -> None:
+        model = nn.Sequential(
+            nn.Linear(8, 4),
+            nn.ReLU(),
+            nn.Linear(4, 2),
+        )
+        cfg = QuantizationConfig(mode=QuantizationMode.INT8, symmetric=True)
+        sizes = estimate_quantized_size(model, cfg)
+        # Only 2 Linear layers: 8*4 + 4*2 = 32 + 8 = 40 bytes
+        assert sizes["weight_bytes"] == 40
+
+    def test_dequantize_tensor_with_broadcast_scales(self) -> None:
+        import torch
+
+        from tepid_h1.quantization import _dequantize_tensor
+        # Test with scales that need broadcasting
+        quantized = torch.tensor([[1, 2, 3, 4]], dtype=torch.int8)
+        scales = torch.tensor([[0.1, 0.2, 0.3, 0.4]])
+        result = _dequantize_tensor(quantized.float(), scales, None, torch.float32, 1)
+        assert result.shape == (1, 4)
+
     def test_scale_and_quantize_without_zeros(self) -> None:
         import torch
 
@@ -393,3 +421,23 @@ class TestSaveQuantizedModel:
         apply_quantized_model(model, qlayers)
         assert model.bias is not None
         assert model.bias.shape == (4,)
+
+    def test_apply_quantized_model_preserves_no_bias(self) -> None:
+        model = nn.Linear(8, 4, bias=False)
+        cfg = QuantizationConfig(mode=QuantizationMode.INT8, symmetric=True)
+        qlayers = quantize_model(model, cfg)
+        apply_quantized_model(model, qlayers)
+        assert model.bias is None
+
+    def test_save_quantized_model_with_none_cache(self, tmp_path: Path) -> None:
+        model = nn.Linear(8, 4)
+        cfg = QuantizationConfig(mode=QuantizationMode.INT8, symmetric=True)
+        qlayers = quantize_model(model, cfg)
+        # Force dequantized_cache to None
+        for qlayer in qlayers.values():
+            qlayer.dequantized_cache = None
+        path = tmp_path / "no_cache.pt"
+        artifacts = save_quantized_model(model, qlayers, path, config=cfg)
+        assert path.exists()
+        for layer_artifact in artifacts["quantized_layers"].values():
+            assert layer_artifact["dequantized"] is None
