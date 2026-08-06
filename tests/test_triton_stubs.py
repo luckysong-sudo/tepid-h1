@@ -1,6 +1,7 @@
 """Tests for Triton-optimized backends (stub tests for CPU environment)."""
 import unittest
 
+
 class TritonStubTests(unittest.TestCase):
     """Test Triton stubs when triton is not installed."""
 
