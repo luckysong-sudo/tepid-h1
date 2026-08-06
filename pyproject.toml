@@ -42,3 +42,8 @@ markers = [
     "cov_excluded: tests excluded from coverage (e.g., torch.compile tests)",
     "gpu: tests requiring GPU (skipped on CPU)",
 ]
+
+[tool.coverage.run]
+omit = [
+    "src/tepid_h1/modeling/triton_*.py",
+]
