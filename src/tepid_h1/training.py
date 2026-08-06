@@ -276,7 +276,7 @@ def load_checkpoint(
     model.load_state_dict(model_state, strict=True)
     if optimizer is not None and optimizer_state is not None:
         optimizer.load_state_dict(optimizer_state)
-    if scheduler is not None:
+    if scheduler is not None and scheduler_state is not None:
         if not isinstance(scheduler_state, Mapping):
             raise TypeError("checkpoint scheduler_state must be a mapping")
         scheduler.load_state_dict(scheduler_state)

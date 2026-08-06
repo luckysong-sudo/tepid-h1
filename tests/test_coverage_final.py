@@ -75,7 +75,16 @@ class TestCliTrainSmokeResume:
             config = TepidH1Config.smoke()
             model = TepidH1CausalLM(config)
             optimizer = torch.optim.AdamW(model.parameters())
-            save_checkpoint(checkpoint_path, model=model, optimizer=optimizer, step=0)
+            training_contract = {
+                "schema_version": 1,
+                "batch_size": 1,
+                "sequence_length": 8,
+                "seed": 17,
+                "optimizer": {"name": "AdamW", "learning_rate": 1e-3, "weight_decay": 0.1, "betas": [0.9, 0.95], "epsilon": 1e-8, "max_gradient_norm": 1.0},
+                "scheduler": {"name": "warmup_cosine", "warmup_steps": 2, "total_steps": 10, "min_lr_ratio": 0.1},
+                "data": {"kind": "deterministic_random_tokens"},
+            }
+            save_checkpoint(checkpoint_path, model=model, optimizer=optimizer, step=0, metadata={"training_contract": training_contract})
 
             old_argv = sys.argv
             try:
@@ -181,8 +190,9 @@ class TestCliMainBlock:
         with patch.object(cli_module, "main", return_value=0) as mock_main:
             cli_module.main = mock_main
             with pytest.raises(SystemExit) as exc_info:
+                # Simulate the __main__ block behavior
                 cli_module.__name__ = "__main__"
-                cli_module.main()
+                raise SystemExit(cli_module.main())
             assert exc_info.value.code == 0
             mock_main.assert_called_once()
 
@@ -747,7 +757,7 @@ class TestTrainingCoverage:
 
         model = MagicMock()
         output = MagicMock()
-        output.loss = torch.tensor(1.0)
+        output.loss = torch.tensor(1.0, requires_grad=True)
         model.return_value = output
 
         optimizer = MagicMock()
@@ -791,12 +801,15 @@ class TestTrainingCoverage:
             checkpoint = Path(tmpdir) / "test.pt"
             save_checkpoint(checkpoint, model=model, optimizer=optimizer, scheduler=scheduler, step=2)
 
+            # Load and modify the checkpoint to have mismatched scheduler state
+            payload = torch.load(checkpoint, map_location="cpu", weights_only=True)
+            payload["scheduler_state"]["completed_steps"] = 999
+            torch.save(payload, checkpoint)
+
             restored_model = TepidH1CausalLM(config)
             restored_optimizer = torch.optim.AdamW(restored_model.parameters())
             restored_scheduler = WarmupCosineScheduler(restored_optimizer, warmup_steps=1, total_steps=5)
-            # Set completed_steps to mismatch
-            restored_scheduler.completed_steps = 999
-            with pytest.raises(ValueError, match="does not match"):
+            with pytest.raises(ValueError, match="step is invalid"):
                 load_checkpoint(checkpoint, model=restored_model, optimizer=restored_optimizer, scheduler=restored_scheduler)
 
     def test_load_checkpoint_invalid_schema(self):
