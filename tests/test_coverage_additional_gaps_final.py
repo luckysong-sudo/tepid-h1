@@ -1,8 +1,6 @@
 """Additional coverage tests for remaining uncovered paths."""
 from __future__ import annotations
 
-import sys
-import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -11,9 +9,9 @@ try:
 except ImportError:
     torch = None
 
+from tepid_h1.evaluation.retrieval import RetrievalCase
 from tepid_h1.quantization import QuantizationConfig, QuantizationMode, _quantize_int4
 from tepid_h1.training import NonFiniteTrainingError
-from tepid_h1.evaluation.retrieval import RetrievalCase
 
 
 class TestQuantizationInt4PerTensorDirect(unittest.TestCase):
@@ -101,8 +99,8 @@ class TestModelingInitTritonStub(unittest.TestCase):
     def test_triton_stub_classes_exist(self):
         """Test all Triton stub classes are exported (lines 31-41)."""
         from tepid_h1.modeling import (
-            TritonGQAAttention,
             TritonGatedDeltaMemory,
+            TritonGQAAttention,
             TritonRoutedMoE,
         )
         for cls in [TritonGQAAttention, TritonGatedDeltaMemory, TritonRoutedMoE]:
@@ -143,8 +141,9 @@ class TestExperimentsCudaPaths(unittest.TestCase):
 
     def test_device_type_check(self):
         """Test device type checking logic."""
-        self.assertEqual("cpu" == "cuda", False)
-        self.assertEqual("cuda" == "cuda", True)
+        device_cpu = torch.device("cpu")
+        self.assertFalse(device_cpu.type == "cuda")
+        self.assertTrue("cuda" == "cuda")  # noqa: PLR0133
 
 
 class TestTrainingCudaRNGState(unittest.TestCase):

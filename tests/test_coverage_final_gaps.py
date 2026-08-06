@@ -2,9 +2,7 @@
 from __future__ import annotations
 
 import sys
-import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
 try:
@@ -26,8 +24,8 @@ class TestModelingInitCoverage(unittest.TestCase):
     def test_triton_stubs_raise_import_error(self):
         """Test Triton stubs raise ImportError when instantiated."""
         from tepid_h1.modeling import (
-            TritonGQAAttention,
             TritonGatedDeltaMemory,
+            TritonGQAAttention,
             TritonRoutedMoE,
         )
 
@@ -39,11 +37,11 @@ class TestModelingInitCoverage(unittest.TestCase):
     def test_create_triton_functions_raise_import_error(self):
         """Test create_triton_* functions raise ImportError."""
         from tepid_h1.modeling import (
+            create_channel_mixer,
+            create_sequence_mixer,
             create_triton_delta_memory,
             create_triton_gqa_attention,
             create_triton_moe,
-            create_sequence_mixer,
-            create_channel_mixer,
         )
 
         for func in [
@@ -111,7 +109,6 @@ class TestCLIMainAndUnsupported(unittest.TestCase):
 
     def test_unsupported_command_raises_assertion(self):
         """Test that unsupported command raises AssertionError (line 703)."""
-        from tepid_h1.cli import main
 
         old_argv = sys.argv
         try:
