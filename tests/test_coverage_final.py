@@ -67,8 +67,8 @@ class TestCliTrainSmokeResume:
         """Test train-smoke with --resume and valid checkpoint."""
         from tepid_h1.cli import main
         from tepid_h1.config import TepidH1Config
-        from tepid_h1.training import save_checkpoint
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import save_checkpoint
 
         with tempfile.TemporaryDirectory() as tmpdir:
             checkpoint_path = Path(tmpdir) / "ckpt.pt"
@@ -203,10 +203,14 @@ class TestCliMainBlock:
 class TestAgentRuntimeRetry:
     def test_retry_loop_assertion(self):
         """Test that _run_with_retry reaches AssertionError when retry logic fails."""
-        from tepid_h1.agent.runtime import AgentRuntime, RuntimeDependencies
         from tepid_h1.agent.protocols import (
-            AgentModel, ContextBuilder, PolicyEngine, ToolGateway, Verifier,
+            AgentModel,
+            ContextBuilder,
+            PolicyEngine,
+            ToolGateway,
+            Verifier,
         )
+        from tepid_h1.agent.runtime import AgentRuntime, RuntimeDependencies
 
         class FakeModel(AgentModel):
             def generate_action(self, context):
@@ -257,8 +261,7 @@ class TestDeltaBackend:
 
     def test_bfloat16_cuda_not_supported(self):
         """Test bfloat16 on CUDA when not supported."""
-        from tepid_h1.evaluation.delta_backend import _resolve_device
-        from tepid_h1.evaluation.delta_backend import DeltaBackendValidationConfig
+        from tepid_h1.evaluation.delta_backend import DeltaBackendValidationConfig, _resolve_device
 
         with patch("torch.cuda.is_available", return_value=True), \
              patch("torch.cuda.is_bf16_supported", return_value=False):
@@ -268,8 +271,9 @@ class TestDeltaBackend:
 
     def test_cuda_device_properties(self):
         """Test CUDA device properties are included in environment."""
-        from tepid_h1.evaluation.delta_backend import _environment
         import torch
+
+        from tepid_h1.evaluation.delta_backend import _environment
 
         fake_device = MagicMock()
         fake_device.type = "cuda"
@@ -312,8 +316,7 @@ class TestRetrievalCoverage:
 class TestExperimentsCoverage:
     def test_load_governed_corpus_invalid_audit(self):
         """Test load_governed_corpus when audit fails."""
-        from tepid_h1.experiments import load_governed_corpus
-        from tepid_h1.experiments import PairedExperimentConfig
+        from tepid_h1.experiments import PairedExperimentConfig, load_governed_corpus
 
         with tempfile.TemporaryDirectory() as tmpdir:
             inventory_path = Path(tmpdir) / "inventory.json"
@@ -327,9 +330,9 @@ class TestExperimentsCoverage:
 
     def test_validate_governed_split_same_source(self):
         """Test validate_governed_split_isolation with same source_id."""
-        from tepid_h1.experiments import validate_governed_split_isolation
-        from tepid_h1.experiments import GovernedCorpus
         import torch
+
+        from tepid_h1.experiments import GovernedCorpus, validate_governed_split_isolation
 
         corpus1 = GovernedCorpus(
             batches=(torch.tensor([[1, 2]]),),
@@ -360,8 +363,7 @@ class TestExperimentsCoverage:
 
     def test_resolve_execution_cuda_not_available(self):
         """Test _resolve_execution when CUDA not available."""
-        from tepid_h1.experiments import _resolve_execution
-        from tepid_h1.experiments import PairedExperimentConfig
+        from tepid_h1.experiments import PairedExperimentConfig, _resolve_execution
 
         config = PairedExperimentConfig(device="cuda")
         with patch("torch.cuda.is_available", return_value=False):
@@ -391,8 +393,8 @@ class TestExperimentsCoverage:
 class TestExportCoverage:
     def test_export_onnx_returns_path(self):
         """Test export_onnx returns output path."""
-        from tepid_h1.export import ModelExporter
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.export import ModelExporter
 
         config = TepidH1Config.smoke()
         exporter = ModelExporter(MagicMock(config=config), config)
@@ -405,8 +407,8 @@ class TestExportCoverage:
 
     def test_export_for_inference_none_formats(self):
         """Test export_for_inference with None formats (defaults)."""
-        from tepid_h1.export import ModelExporter
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.export import ModelExporter
 
         config = TepidH1Config.smoke()
         exporter = ModelExporter(MagicMock(config=config), config)
@@ -423,8 +425,8 @@ class TestExportCoverage:
 
     def test_export_for_inference_onnx_format(self):
         """Test export_for_inference with onnx format only."""
-        from tepid_h1.export import ModelExporter
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.export import ModelExporter
 
         config = TepidH1Config.smoke()
         exporter = ModelExporter(MagicMock(config=config), config)
@@ -442,8 +444,8 @@ class TestExportCoverage:
 class TestInferenceCoverage:
     def test_generate_eos_early_stop(self):
         """Test generate with EOS token stopping early."""
-        from tepid_h1.inference import InferenceEngine, GenerateConfig
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.inference import GenerateConfig, InferenceEngine
         from tepid_h1.modeling import TepidH1CausalLM
 
         config = TepidH1Config.smoke()
@@ -502,8 +504,9 @@ class TestZeroGpuCoverage:
 class TestLoggingUtilsCoverage:
     def test_json_formatter_with_extra_data(self):
         """Test _JsonFormatter includes extra_data when present."""
-        from tepid_h1.logging_utils import _JsonFormatter
         import logging
+
+        from tepid_h1.logging_utils import _JsonFormatter
 
         formatter = _JsonFormatter()
         record = logging.LogRecord(
@@ -523,8 +526,9 @@ class TestLoggingUtilsCoverage:
 class TestMixedPrecisionScalenCoverage:
     def test_scale_loss_with_scaler(self):
         """Test scale_loss when scaler is available."""
-        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager
         import torch
+
+        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager
 
         config = MixedPrecisionConfig(enabled=True, grad_scaler=True)
         manager = MixedPrecisionManager(config)
@@ -584,8 +588,10 @@ class TestModelingInitCoverage:
     def test_triton_stub_classes(self):
         """Test that stub classes are importable when triton not installed."""
         from tepid_h1.modeling import (
-            TritonGatedDeltaMemory, TritonGQAAttention, TritonRoutedMoE,
-            MoERouterStats, BackendConfig, BackendType,
+            MoERouterStats,
+            TritonGatedDeltaMemory,
+            TritonGQAAttention,
+            TritonRoutedMoE,
         )
 
         with pytest.raises(ImportError):
@@ -600,8 +606,11 @@ class TestModelingInitCoverage:
     def test_triton_stub_functions(self):
         """Test that stub functions raise ImportError."""
         from tepid_h1.modeling import (
-            create_triton_delta_memory, create_triton_gqa_attention,
-            create_triton_moe, create_sequence_mixer, create_channel_mixer,
+            create_channel_mixer,
+            create_sequence_mixer,
+            create_triton_delta_memory,
+            create_triton_gqa_attention,
+            create_triton_moe,
         )
 
         for func in [create_triton_delta_memory, create_triton_gqa_attention,
@@ -670,8 +679,8 @@ class TestCacheCoverage:
 class TestLayersCoverage:
     def test_attention_state_retained_tokens_zero(self):
         """Test _next_state with local_window=1 (retained_tokens=0)."""
-        from tepid_h1.modeling.layers import GQAAttentionReference
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.modeling.layers import GQAAttentionReference
 
         config = TepidH1Config.smoke()
         attn = GQAAttentionReference(config, local_window=1)
@@ -691,8 +700,12 @@ class TestLayersCoverage:
 class TestQuantizationCoverage:
     def test_estimate_quantized_size_with_skip(self):
         """Test estimate_quantized_size skips layers with 'skip' pattern."""
-        from tepid_h1.quantization import estimate_quantized_size, QuantizationConfig, QuantizationMode
-        import torch
+
+        from tepid_h1.quantization import (
+            QuantizationConfig,
+            QuantizationMode,
+            estimate_quantized_size,
+        )
 
         class SkipModel(nn.Module):
             def __init__(self):
@@ -707,8 +720,13 @@ class TestQuantizationCoverage:
 
     def test_save_quantized_model_artifacts(self):
         """Test save_quantized_model returns correct artifacts."""
-        from tepid_h1.quantization import save_quantized_model, quantize_model, QuantizationConfig, QuantizationMode
-        import torch
+
+        from tepid_h1.quantization import (
+            QuantizationConfig,
+            QuantizationMode,
+            quantize_model,
+            save_quantized_model,
+        )
 
         model = nn.Linear(8, 4)
         cfg = QuantizationConfig(mode=QuantizationMode.INT8)
@@ -727,8 +745,9 @@ class TestQuantizationCoverage:
 class TestTrainingCoverage:
     def test_scheduler_total_steps_zero(self):
         """Test WarmupCosineScheduler rejects total_steps=0."""
-        from tepid_h1.training import WarmupCosineScheduler
         import torch
+
+        from tepid_h1.training import WarmupCosineScheduler
 
         model = nn.Linear(8, 4)
         optimizer = torch.optim.AdamW(model.parameters())
@@ -752,8 +771,9 @@ class TestTrainingCoverage:
 
     def test_train_step_nan_gradient_raises(self):
         """Test causal_lm_train_step when gradient norm is NaN."""
-        from tepid_h1.training import causal_lm_train_step, NonFiniteTrainingError
         import torch
+
+        from tepid_h1.training import NonFiniteTrainingError, causal_lm_train_step
 
         model = MagicMock()
         output = MagicMock()
@@ -770,8 +790,9 @@ class TestTrainingCoverage:
 
     def test_evaluate_nan_perplexity_raises(self):
         """Test evaluate_causal_lm when perplexity is NaN."""
-        from tepid_h1.training import evaluate_causal_lm, NonFiniteTrainingError
         import torch
+
+        from tepid_h1.training import NonFiniteTrainingError, evaluate_causal_lm
 
         model = MagicMock()
         output = MagicMock()
@@ -784,11 +805,11 @@ class TestTrainingCoverage:
 
     def test_load_checkpoint_invalid_scheduler_step(self):
         """Test load_checkpoint rejects mismatched scheduler step."""
-        from tepid_h1.training import load_checkpoint, save_checkpoint, WarmupCosineScheduler
         import tempfile
 
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import WarmupCosineScheduler, load_checkpoint, save_checkpoint
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -814,11 +835,11 @@ class TestTrainingCoverage:
 
     def test_load_checkpoint_invalid_schema(self):
         """Test load_checkpoint rejects invalid schema version."""
-        from tepid_h1.training import load_checkpoint
         import tempfile
 
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import load_checkpoint
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -832,11 +853,11 @@ class TestTrainingCoverage:
 
     def test_load_checkpoint_invalid_rng_state(self):
         """Test load_checkpoint rejects invalid rng_state."""
-        from tepid_h1.training import load_checkpoint
         import tempfile
 
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import load_checkpoint
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)

@@ -1,9 +1,8 @@
 """Tests for CLI and experiments coverage gaps."""
-import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 try:
     import torch
@@ -48,6 +47,7 @@ class TestCLITokenizerBenchmark(unittest.TestCase):
         """Test _write_payload with empty dict."""
         import io
         import sys
+
         from tepid_h1.cli import _write_payload
 
         old_stdout = sys.stdout
@@ -66,9 +66,9 @@ class TestTrainingCoverageGaps(unittest.TestCase):
 
     def test_serialized_model_config_tepid(self):
         """Test _serialized_model_config with TepidH1CausalLM."""
-        from tepid_h1.training import _serialized_model_config
-        from tepid_h1.modeling import TepidH1CausalLM
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import _serialized_model_config
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -78,9 +78,9 @@ class TestTrainingCoverageGaps(unittest.TestCase):
 
     def test_evaluation_loss_none_raises(self):
         """Test evaluation raises when output.loss is None."""
-        from tepid_h1.training import evaluate_causal_lm, NonFiniteTrainingError
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import NonFiniteTrainingError, evaluate_causal_lm
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -105,9 +105,9 @@ class TestTrainingCoverageGaps(unittest.TestCase):
 
     def test_load_checkpoint_scheduler_step_mismatch(self):
         """Test load_checkpoint raises when scheduler step doesn't match."""
-        from tepid_h1.training import load_checkpoint, save_checkpoint, WarmupCosineScheduler
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import WarmupCosineScheduler, load_checkpoint, save_checkpoint
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -135,9 +135,9 @@ class TestTrainingCoverageGaps(unittest.TestCase):
 
     def test_save_checkpoint_with_metadata(self):
         """Test save_checkpoint with metadata."""
-        from tepid_h1.training import save_checkpoint
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import save_checkpoint
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)

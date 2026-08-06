@@ -1,7 +1,6 @@
 """Tests for remaining coverage gaps in Tepid-H1."""
 from __future__ import annotations
 
-import json
 import sys
 import tempfile
 from pathlib import Path
@@ -170,9 +169,9 @@ class TestSaveQuantizedWithCache:
 class TestEvaluateNonFinite:
     def test_evaluate_non_finite_perplexity(self):
         """Test evaluate_causal_lm raises when perplexity is non-finite."""
-        from tepid_h1.training import evaluate_causal_lm, NonFiniteTrainingError
-        from tepid_h1.modeling import TepidH1CausalLM
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import NonFiniteTrainingError, evaluate_causal_lm
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -189,13 +188,13 @@ class TestEvaluateNonFinite:
 class TestLoadCheckpointScheduler:
     def test_load_checkpoint_scheduler_matches(self, tmp_path: Path):
         """Test load_checkpoint with matching scheduler step."""
+        from tepid_h1.config import TepidH1Config
+        from tepid_h1.modeling import TepidH1CausalLM
         from tepid_h1.training import (
             WarmupCosineScheduler,
             load_checkpoint,
             save_checkpoint,
         )
-        from tepid_h1.modeling import TepidH1CausalLM
-        from tepid_h1.config import TepidH1Config
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -219,13 +218,13 @@ class TestLoadCheckpointScheduler:
 
     def test_load_checkpoint_cuda_rng_states(self, tmp_path: Path):
         """Test load_checkpoint with CUDA RNG states."""
+        from tepid_h1.config import TepidH1Config
+        from tepid_h1.modeling import TepidH1CausalLM
         from tepid_h1.training import (
             WarmupCosineScheduler,
             load_checkpoint,
             save_checkpoint,
         )
-        from tepid_h1.modeling import TepidH1CausalLM
-        from tepid_h1.config import TepidH1Config
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -242,12 +241,12 @@ class TestLoadCheckpointScheduler:
 
     def test_load_checkpoint_scheduler_state_not_mapping(self, tmp_path: Path):
         """Test load_checkpoint raises when scheduler_state is not a mapping."""
+        from tepid_h1.config import TepidH1Config
+        from tepid_h1.modeling import TepidH1CausalLM
         from tepid_h1.training import (
             WarmupCosineScheduler,
             load_checkpoint,
         )
-        from tepid_h1.modeling import TepidH1CausalLM
-        from tepid_h1.config import TepidH1Config
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -282,12 +281,10 @@ class TestCorpusJsonErrors:
     @pytest.mark.skip(reason="Audit validation prevents reaching JSON parse error")
     def test_invalid_json_line(self):
         """Test load_governed_corpus with invalid JSON - skipped due to audit validation."""
-        pass
 
     @pytest.mark.skip(reason="Audit validation prevents reaching non-dict check")
     def test_non_dict_record(self):
         """Test load_governed_corpus with non-dict record - skipped due to audit validation."""
-        pass
 
 
 # ============================================================================
@@ -296,8 +293,8 @@ class TestCorpusJsonErrors:
 class TestExperimentCudaSeeding:
     def test_trial_cuda_seeding(self):
         """Test _run_trial sets CUDA seeds when device is cuda."""
-        from tepid_h1.experiments import PairedExperimentConfig, _run_trial
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.experiments import PairedExperimentConfig, _run_trial
         from tepid_h1.modeling import TransformerBaselineConfig
 
         config = PairedExperimentConfig(steps=1, batch_size=1, sequence_length=4, device="cuda")
@@ -329,8 +326,8 @@ class TestExperimentCudaSeeding:
 class TestExperimentCudaSync:
     def test_trial_cuda_synchronize_calls(self):
         """Test _run_trial calls cuda.synchronize around train step."""
-        from tepid_h1.experiments import PairedExperimentConfig, _run_trial
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.experiments import PairedExperimentConfig, _run_trial
         from tepid_h1.modeling import TransformerBaselineConfig
 
         config = PairedExperimentConfig(steps=1, batch_size=1, sequence_length=4, device="cuda")
@@ -361,7 +358,7 @@ class TestExperimentCudaSync:
 class TestResolveExecutionBf16:
     def test_resolve_execution_bf16_not_supported(self):
         """Test _resolve_execution raises when bf16 not supported on CUDA."""
-        from tepid_h1.experiments import _resolve_execution, PairedExperimentConfig
+        from tepid_h1.experiments import PairedExperimentConfig, _resolve_execution
 
         config = PairedExperimentConfig(device="cuda", dtype="bfloat16")
         with patch("torch.cuda.is_available", return_value=True), \
@@ -418,8 +415,8 @@ class TestCliTrainSmokeResume:
         """Test train-smoke with --resume and valid checkpoint."""
         from tepid_h1.cli import main
         from tepid_h1.config import TepidH1Config
-        from tepid_h1.training import save_checkpoint
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import save_checkpoint
 
         with tempfile.TemporaryDirectory() as tmpdir:
             checkpoint_path = Path(tmpdir) / "ckpt.pt"
@@ -513,9 +510,8 @@ class TestCliMainBlock:
 class TestModelingImports:
     def test_import_all_exports(self):
         """Test that all __all__ exports are importable."""
+        from tepid_h1 import modeling
         from tepid_h1.modeling import __all__
-
-        import tepid_h1.modeling as modeling
         for name in __all__:
             assert hasattr(modeling, name), f"Missing export: {name}"
 
@@ -562,12 +558,10 @@ class TestCorpusJsonErrors:
     @pytest.mark.skip(reason="Audit validation prevents reaching JSON parse error")
     def test_invalid_json_line(self):
         """Test load_governed_corpus with invalid JSON - skipped due to audit validation."""
-        pass
 
     @pytest.mark.skip(reason="Audit validation prevents reaching non-dict check")
     def test_non_dict_record(self):
         """Test load_governed_corpus with non-dict record - skipped due to audit validation."""
-        pass
 
 
 # ============================================================================
@@ -576,8 +570,8 @@ class TestCorpusJsonErrors:
 class TestExperimentCudaSeeding:
     def test_trial_cuda_seeding(self):
         """Test _run_trial sets CUDA seeds when device is cuda."""
-        from tepid_h1.experiments import PairedExperimentConfig, _run_trial
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.experiments import PairedExperimentConfig, _run_trial
         from tepid_h1.modeling import TransformerBaselineConfig
 
         config = PairedExperimentConfig(steps=1, batch_size=1, sequence_length=4, device="cuda")
@@ -609,8 +603,8 @@ class TestExperimentCudaSeeding:
 class TestExperimentCudaSync:
     def test_trial_cuda_synchronize_calls(self):
         """Test _run_trial calls cuda.synchronize around train step."""
-        from tepid_h1.experiments import PairedExperimentConfig, _run_trial
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.experiments import PairedExperimentConfig, _run_trial
         from tepid_h1.modeling import TransformerBaselineConfig
 
         config = PairedExperimentConfig(steps=1, batch_size=1, sequence_length=4, device="cuda")
@@ -641,7 +635,7 @@ class TestExperimentCudaSync:
 class TestResolveExecutionBf16:
     def test_resolve_execution_bf16_not_supported(self):
         """Test _resolve_execution raises when bf16 not supported on CUDA."""
-        from tepid_h1.experiments import _resolve_execution, PairedExperimentConfig
+        from tepid_h1.experiments import PairedExperimentConfig, _resolve_execution
 
         config = PairedExperimentConfig(device="cuda", dtype="bfloat16")
         with patch("torch.cuda.is_available", return_value=True), \
@@ -731,8 +725,8 @@ class TestCliTrainSmokeResume:
         """Test train-smoke with --resume and valid checkpoint."""
         from tepid_h1.cli import main
         from tepid_h1.config import TepidH1Config
-        from tepid_h1.training import save_checkpoint
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import save_checkpoint
 
         with tempfile.TemporaryDirectory() as tmpdir:
             checkpoint_path = Path(tmpdir) / "ckpt.pt"

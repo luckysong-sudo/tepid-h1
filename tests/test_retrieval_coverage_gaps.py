@@ -1,5 +1,4 @@
 """Tests for retrieval module coverage gaps."""
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,8 +6,8 @@ from pathlib import Path
 from tepid_h1.evaluation.retrieval import (
     RetrievalCase,
     generate_retrieval_suite,
-    write_retrieval_suite,
     load_answer_key,
+    write_retrieval_suite,
 )
 
 

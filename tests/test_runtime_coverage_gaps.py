@@ -1,8 +1,8 @@
 """Tests for agent runtime coverage gaps."""
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
-from tepid_h1.agent.runtime import AgentRuntime, RetryExhausted, RuntimeDependencies
+from tepid_h1.agent.runtime import AgentRuntime, RuntimeDependencies
 
 
 class TestRuntimeCoverageGaps(unittest.TestCase):
