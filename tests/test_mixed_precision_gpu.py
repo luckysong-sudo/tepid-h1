@@ -93,8 +93,11 @@ class TestMixedPrecisionGPUPaths:
             }
         }
         # Should raise ValueError for invalid mode
-        with self.assertRaises(ValueError):
+        try:
             manager.load_state_dict(state)
+            assert False, "Expected ValueError"
+        except ValueError:
+            pass
 
     def test_precision_mode_auto(self):
         """Test AUTO precision mode."""
