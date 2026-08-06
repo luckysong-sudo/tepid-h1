@@ -690,7 +690,8 @@ class TestInt4PerTensor:
         
         quantized, scales, zeros = _quantize_tensor(weight, cfg)
         
-        assert quantized.dtype == torch.int8
+        # INT4 quantization returns uint8 (packed 4-bit values)
+        assert quantized.dtype == torch.uint8
         assert scales is not None
         assert zeros is None  # symmetric mode has no zeros
 
@@ -703,7 +704,8 @@ class TestInt4PerTensor:
         
         quantized, scales, zeros = _quantize_tensor(weight, cfg)
         
-        assert quantized.dtype == torch.int8
+        # INT4 quantization returns uint8 (packed 4-bit values)
+        assert quantized.dtype == torch.uint8
         assert scales is not None
         assert zeros is not None
 
