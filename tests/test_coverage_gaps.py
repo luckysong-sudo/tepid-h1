@@ -683,12 +683,12 @@ class TestEnvironmentReportCuda:
 class TestInt4PerTensor:
     def test_int4_per_tensor_symmetric(self):
         """Test INT4 per-tensor quantization with symmetric mode."""
-        from tepid_h1.quantization import QuantizationConfig, QuantizationMode, quantize_tensor
+        from tepid_h1.quantization import QuantizationConfig, QuantizationMode, _quantize_tensor
 
         weight = torch.randn(4, 8)
         cfg = QuantizationConfig(mode=QuantizationMode.INT4, symmetric=True, group_size=8)
         
-        quantized, scales, zeros = quantize_tensor(weight, cfg)
+        quantized, scales, zeros = _quantize_tensor(weight, cfg)
         
         assert quantized.dtype == torch.int8
         assert scales is not None
@@ -696,12 +696,12 @@ class TestInt4PerTensor:
 
     def test_int4_per_tensor_asymmetric(self):
         """Test INT4 per-tensor quantization with asymmetric mode."""
-        from tepid_h1.quantization import QuantizationConfig, QuantizationMode, quantize_tensor
+        from tepid_h1.quantization import QuantizationConfig, QuantizationMode, _quantize_tensor
 
         weight = torch.randn(4, 8)
         cfg = QuantizationConfig(mode=QuantizationMode.INT4, symmetric=False, group_size=8)
         
-        quantized, scales, zeros = quantize_tensor(weight, cfg)
+        quantized, scales, zeros = _quantize_tensor(weight, cfg)
         
         assert quantized.dtype == torch.int8
         assert scales is not None
