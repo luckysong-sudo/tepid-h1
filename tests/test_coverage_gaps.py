@@ -202,6 +202,10 @@ class TestLoadCheckpointScheduler:
         optimizer = torch.optim.AdamW(model.parameters())
         scheduler = WarmupCosineScheduler(optimizer, warmup_steps=2, total_steps=10)
 
+        # Advance scheduler to step 5 before saving
+        for _ in range(5):
+            scheduler.step()
+
         checkpoint_path = tmp_path / "ckpt.pt"
         save_checkpoint(checkpoint_path, model=model, optimizer=optimizer, scheduler=scheduler, step=5)
 
@@ -209,11 +213,9 @@ class TestLoadCheckpointScheduler:
         optimizer2 = torch.optim.AdamW(model2.parameters())
         scheduler2 = WarmupCosineScheduler(optimizer2, warmup_steps=2, total_steps=10)
         
-        # Manually set completed_steps to match checkpoint before loading
-        scheduler2.completed_steps = 5
-        
         state = load_checkpoint(checkpoint_path, model=model2, optimizer=optimizer2, scheduler=scheduler2)
         assert state.step == 5
+        assert scheduler2.completed_steps == 5
 
     def test_load_checkpoint_cuda_rng_states(self, tmp_path: Path):
         """Test load_checkpoint with CUDA RNG states."""
@@ -274,7 +276,7 @@ class TestLoadCheckpointScheduler:
 
 
 # ============================================================================
-# experiments.py:95,98-99,101 - JSON decode errors
+# experiments.py:95,98-99,101 - JSON decode errors (skip due to audit validation)
 # ============================================================================
 class TestCorpusJsonErrors:
     @pytest.mark.skip(reason="Audit validation prevents reaching JSON parse error")
