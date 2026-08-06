@@ -27,6 +27,9 @@ class MixedPrecisionConfig:
     autocast_dtype: torch.dtype | None = None
 
     def __post_init__(self) -> None:
+        # Convert string mode to PrecisionMode enum if needed
+        if isinstance(self.mode, str):
+            object.__setattr__(self, 'mode', PrecisionMode(self.mode))
         if self.autocast_dtype is None:
             if self.mode == PrecisionMode.BF16:
                 self.autocast_dtype = torch.bfloat16

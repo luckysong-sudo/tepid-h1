@@ -116,7 +116,7 @@ class TestMixedPrecisionManager:
     def test_autocast_context_enabled_cpu(self):
         from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager
 
-        config = MixedPrecisionConfig(enabled=True, mode="fp16")
+        config = MixedPrecisionConfig(enabled=True, mode="float16")
         manager = MixedPrecisionManager(config)
 
         with manager.autocast_context():
