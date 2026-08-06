@@ -60,9 +60,9 @@ class CallbacksEdgeCaseTests(unittest.TestCase):
         runner = TrainingRunner(model=model, optimizer=optimizer)
 
         # Patch model to raise during forward
-        with patch.object(model, "forward", side_effect=ValueError("forward error")):
-            with self.assertRaises(ValueError, msg="forward error"):
-                runner.train_epoch(batches=[torch.randn(1, 4)])
+        with patch.object(model, "forward", side_effect=ValueError("forward error")), \
+             self.assertRaises(ValueError, msg="forward error"):
+            runner.train_epoch(batches=[torch.randn(1, 4)])
 
     def test_train_step_basic(self):
         """Test train_step with basic inputs using a model that returns loss."""
