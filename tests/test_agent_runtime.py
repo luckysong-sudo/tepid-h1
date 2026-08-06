@@ -106,6 +106,40 @@ class AgentRuntimeTests(unittest.TestCase):
             runtime.run("read x", max_steps=3)
         self.assertEqual(tools.calls, 2)
 
+    def test_record_with_telemetry(self):
+        from unittest.mock import MagicMock
+        from tepid_h1.agent.runtime import AgentRuntime, RuntimeDependencies
+        from tepid_h1.agent.protocols import RuntimeState, AgentAction, FinalAnswer
+        deps = MagicMock(spec=RuntimeDependencies)
+        deps.telemetry = MagicMock()
+        deps.model = MagicMock()
+        deps.context_builder = MagicMock()
+        deps.policy = MagicMock()
+        deps.tools = MagicMock()
+        deps.verifier = MagicMock()
+        runtime = AgentRuntime(deps, max_retries=0, retry_backoff=0)
+        state = RuntimeState(task="test", max_steps=1)
+        action = FinalAnswer(content="result")
+        runtime._record(state, action, {"result": "ok"})
+        deps.telemetry.record.assert_called_once_with(state, action, {"result": "ok"})
+
+    def test_record_without_telemetry(self):
+        from unittest.mock import MagicMock
+        from tepid_h1.agent.runtime import AgentRuntime, RuntimeDependencies
+        from tepid_h1.agent.protocols import RuntimeState, FinalAnswer
+        deps = MagicMock(spec=RuntimeDependencies)
+        deps.telemetry = None
+        deps.model = MagicMock()
+        deps.context_builder = MagicMock()
+        deps.policy = MagicMock()
+        deps.tools = MagicMock()
+        deps.verifier = MagicMock()
+        runtime = AgentRuntime(deps, max_retries=0, retry_backoff=0)
+        state = RuntimeState(task="test", max_steps=1)
+        action = FinalAnswer(content="result")
+        runtime._record(state, action, {"result": "ok"})
+        # Should not raise when telemetry is None
+
 
 if __name__ == "__main__":
     unittest.main()

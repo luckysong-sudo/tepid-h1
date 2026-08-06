@@ -129,5 +129,129 @@ class DataStatsTests(unittest.TestCase):
         self.assertEqual(len(digest), 64)
 
 
+class PairedCorpusStatsTests(unittest.TestCase):
+    """Tests for load_paired_corpus_records and summarize_paired_corpus."""
+
+    def test_load_paired_corpus_invalid_json(self):
+        from tepid_h1.data.stats import load_paired_corpus_records
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                f.write('not valid json\n')
+            with self.assertRaisesRegex(ValueError, "invalid JSON"):
+                load_paired_corpus_records(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+    def test_load_paired_corpus_non_dict(self):
+        from tepid_h1.data.stats import load_paired_corpus_records
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                f.write('[1, 2, 3]\n')
+            with self.assertRaisesRegex(TypeError, "JSON object"):
+                load_paired_corpus_records(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+    def test_load_paired_corpus_missing_field(self):
+        from tepid_h1.data.stats import load_paired_corpus_records
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                f.write('{"id": "1", "source_id": "src", "domain": "en"}\n')
+            with self.assertRaisesRegex(ValueError, "missing field"):
+                load_paired_corpus_records(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+    def test_load_paired_corpus_empty_file(self):
+        from tepid_h1.data.stats import load_paired_corpus_records
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                pass
+            records = load_paired_corpus_records(corpus_path)
+            self.assertEqual(len(records), 0)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+    def test_summarize_paired_corpus_empty_raises(self):
+        from tepid_h1.data.stats import summarize_paired_corpus
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                pass
+            with self.assertRaisesRegex(ValueError, "at least one record"):
+                summarize_paired_corpus(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+    def test_summarize_paired_corpus_invalid_token_ids(self):
+        from tepid_h1.data.stats import summarize_paired_corpus
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                f.write('{"id": "1", "source_id": "src", "domain": "en", "token_ids": "not_a_list"}\n')
+            with self.assertRaisesRegex(TypeError, "token_ids must be a list"):
+                summarize_paired_corpus(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+    def test_summarize_paired_corpus_non_integer_token_id(self):
+        from tepid_h1.data.stats import summarize_paired_corpus
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                f.write('{"id": "1", "source_id": "src", "domain": "en", "token_ids": [1, "a", 3]}\n')
+            with self.assertRaisesRegex(TypeError, "non-integer token id"):
+                summarize_paired_corpus(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+    def test_summarize_paired_corpus_bool_token_id(self):
+        from tepid_h1.data.stats import summarize_paired_corpus
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                f.write('{"id": "1", "source_id": "src", "domain": "en", "token_ids": [1, true, 3]}\n')
+            with self.assertRaisesRegex(TypeError, "non-integer token id"):
+                summarize_paired_corpus(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+
 if __name__ == "__main__":
     unittest.main()
