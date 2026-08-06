@@ -211,6 +211,29 @@ class TrainingRunnerErrorTests(unittest.TestCase):
         self.assertIn("NaN", str(ctx.exception))
         model.forward = original_forward
 
+    def test_none_loss_raises(self):
+        """Test train_step raises when model returns None loss."""
+        from tepid_h1.callbacks import TrainingRunner
+        from tepid_h1.config import TepidH1Config
+        from tepid_h1.modeling import TepidH1CausalLM
+
+        config = TepidH1Config.smoke()
+        model = TepidH1CausalLM(config)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+        runner = TrainingRunner(model, optimizer)
+
+        input_ids = torch.randint(0, config.vocab_size, (1, 4))
+        labels = input_ids.clone()
+
+        # Mock model to return None loss
+        original_forward = model.forward
+        model.forward = lambda *args, **kwargs: type('obj', (object,), {'loss': None})()
+
+        with self.assertRaises(RuntimeError) as ctx:
+            runner.train_step(input_ids, labels=labels)
+        self.assertIn("did not return a loss", str(ctx.exception))
+        model.forward = original_forward
+
     def test_nan_gradient_raises(self):
         from tepid_h1.callbacks import TrainingRunner
         from tepid_h1.config import TepidH1Config
