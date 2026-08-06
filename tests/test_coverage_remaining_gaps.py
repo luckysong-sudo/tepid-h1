@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 try:
     import torch
@@ -48,7 +48,7 @@ class TestTrainingPerplexityCheck(unittest.TestCase):
         """Test that non-finite perplexity raises error."""
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
-        from tepid_h1.training import evaluate_causal_lm, NonFiniteTrainingError
+        from tepid_h1.training import NonFiniteTrainingError, evaluate_causal_lm
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -77,7 +77,7 @@ class TestTrainingCudaRNGState(unittest.TestCase):
         """Test load_checkpoint with cuda_rng_states in payload."""
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
-        from tepid_h1.training import save_checkpoint, load_checkpoint
+        from tepid_h1.training import load_checkpoint, save_checkpoint
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -111,7 +111,7 @@ class TestQuantizationINT4PerTensor(unittest.TestCase):
             group_size=4,
             symmetric=True,
         )
-        quantized, scales, zeros = _quantize_int4(weight, config)
+        quantized, _scales, zeros = _quantize_int4(weight, config)
         # Grouped path returns uint8 (packed 4-bit values)
         self.assertEqual(quantized.dtype, torch.uint8)
         self.assertIsNone(zeros)
@@ -126,7 +126,7 @@ class TestQuantizationINT4PerTensor(unittest.TestCase):
             group_size=4,
             symmetric=False,
         )
-        quantized, scales, zeros = _quantize_int4(weight, config)
+        quantized, _scales, zeros = _quantize_int4(weight, config)
         self.assertEqual(quantized.dtype, torch.uint8)
         self.assertIsNotNone(zeros)
 
@@ -140,7 +140,7 @@ class TestQuantizationINT4PerTensor(unittest.TestCase):
             group_size=1,
             symmetric=True,
         )
-        quantized, scales, zeros = _quantize_int4(weight, config)
+        quantized, _scales, _zeros = _quantize_int4(weight, config)
         self.assertEqual(quantized.shape, torch.Size([1, 1]))
         self.assertEqual(quantized.dtype, torch.uint8)
 
@@ -221,9 +221,8 @@ class TestExperimentsCUDAPath(unittest.TestCase):
     @unittest.skipIf(not torch.cuda.is_available(), "CUDA not available")
     def test_cuda_seed_setting(self):
         """Test that CUDA seeds are set when device is cuda."""
-        from tepid_h1.experiments import _run_trial
         from tepid_h1.config import TepidH1Config
-        from tepid_h1.experiments import PairedExperimentConfig
+        from tepid_h1.experiments import PairedExperimentConfig, _run_trial
         from tepid_h1.modeling.baseline import TransformerBaselineConfig
 
         config = PairedExperimentConfig(
@@ -237,18 +236,18 @@ class TestExperimentsCUDAPath(unittest.TestCase):
         baseline_config = TransformerBaselineConfig.active_parameter_matched(model_config)
         batches = (torch.randint(0, model_config.vocab_size, (1, 4)),)
 
-        with patch('torch.cuda.is_available', return_value=True):
-            with patch('torch.cuda.manual_seed_all') as mock_manual_seed:
-                with patch('torch.cuda.max_memory_allocated', return_value=1024):
-                    result = _run_trial(
-                        config, batches,
-                        model_config=model_config,
-                        baseline_config=baseline_config,
-                        trial_index=0,
-                        device=torch.device("cuda:0"),
-                        dtype=torch.bfloat16,
-                    )
-                    self.assertGreater(mock_manual_seed.call_count, 0)
+        with patch('torch.cuda.is_available', return_value=True), \
+             patch('torch.cuda.manual_seed_all') as mock_manual_seed, \
+             patch('torch.cuda.max_memory_allocated', return_value=1024):
+            _run_trial(
+                config, batches,
+                model_config=model_config,
+                baseline_config=baseline_config,
+                trial_index=0,
+                device=torch.device("cuda:0"),
+                dtype=torch.bfloat16,
+            )
+            self.assertGreater(mock_manual_seed.call_count, 0)
 
 
 class TestRetrievalInvalidTokenCount(unittest.TestCase):
@@ -274,14 +273,8 @@ class TestModelingInitImports(unittest.TestCase):
         """Test that imports work when triton is not available."""
         from tepid_h1.modeling import (
             AttentionState,
-            GQAAttentionReference,
-            GatedDeltaMemoryEager,
-            RoutedMoEReference,
-            SwiGLU,
             TepidH1CausalLM,
-            TepidH1Model,
             TransformerBaselineCausalLM,
-            TransformerBaselineConfig,
         )
         self.assertIsNotNone(AttentionState)
         self.assertIsNotNone(TepidH1CausalLM)
@@ -298,8 +291,9 @@ class TestExperimentsValidationCorpus(unittest.TestCase):
 
     def test_validate_governed_split_isolation_different_sources(self):
         """Test that validation with different sources passes."""
-        from tepid_h1.experiments import validate_governed_split_isolation, GovernedCorpus
         import torch
+
+        from tepid_h1.experiments import GovernedCorpus, validate_governed_split_isolation
 
         training = GovernedCorpus(
             batches=(torch.tensor([[1, 2]]),),
