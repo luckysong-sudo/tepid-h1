@@ -20,9 +20,9 @@ class TestCliLoadTokenizer:
         """Test _load_tokenizer raises RuntimeError when tokenizers not installed."""
         from tepid_h1.cli import _load_tokenizer
 
-        with patch.dict("sys.modules", {"tokenizers": None}):
-            with pytest.raises(RuntimeError, match="tokenizer-benchmark"):
-                _load_tokenizer(Path("/fake/path.json"))
+        with patch.dict("sys.modules", {"tokenizers": None}), \
+             pytest.raises(RuntimeError, match="tokenizer-benchmark"):
+            _load_tokenizer(Path("/fake/path.json"))
 
 
 # ============================================================================
@@ -36,7 +36,9 @@ class TestCliTokenizerBenchmark:
         with tempfile.TemporaryDirectory() as tmpdir:
             corpus_path = Path(tmpdir) / "corpus.jsonl"
             corpus_path.write_text(
-                '{"id": "1", "source_id": "s1", "domain": "en", "token_ids": [1, 2, 3]}\n'
+                '{"domain": "en", "text": "Hello world"}\n'
+                '{"domain": "code", "text": "print(1)"}\n'
+                '{"domain": "zh", "text": "你好世界"}\n'
             )
             tokenizer_path = Path(tmpdir) / "vocab.json"
             tokenizer_path.write_text("{}")
@@ -53,7 +55,7 @@ class TestCliTokenizerBenchmark:
                 except RuntimeError as e:
                     if "tokenizer-benchmark" not in str(e):
                         raise
-                except Exception:
+                except SystemExit:
                     pass
             finally:
                 sys.argv = old_argv
@@ -239,7 +241,7 @@ class TestAgentRuntimeRetry:
             tools=FakeTools(),
             verifier=FakeVerifier(),
         )
-        runtime = AgentRuntime(deps, max_retries=0, retry_backoff=0)
+        AgentRuntime(deps, max_retries=0, retry_backoff=0)
         # BudgetExceeded expected, not AssertionError
 
 
@@ -366,9 +368,9 @@ class TestExperimentsCoverage:
         from tepid_h1.experiments import PairedExperimentConfig, _resolve_execution
 
         config = PairedExperimentConfig(device="cuda")
-        with patch("torch.cuda.is_available", return_value=False):
-            with pytest.raises(RuntimeError, match="CUDA"):
-                _resolve_execution(config)
+        with patch("torch.cuda.is_available", return_value=False), \
+             pytest.raises(RuntimeError, match="CUDA"):
+            _resolve_execution(config)
 
     def test_environment_report_cuda(self):
         """Test _environment_report for CUDA device."""
@@ -469,7 +471,7 @@ class TestInferenceCoverage:
             mock_output.attention_states = None
             mock_forward.return_value = mock_output
 
-            generated, metadata = engine.generate(input_ids, config=gen_config)
+            generated, _metadata = engine.generate(input_ids, config=gen_config)
             assert generated.shape[1] > input_ids.shape[1]
 
 
@@ -654,7 +656,7 @@ class TestCacheCoverage:
         k_new = torch.randn(1, 3, 4, 8)
         v_new = torch.randn(1, 3, 4, 8)
         # Total would be 5, so cache_length=5 is valid
-        result_k, result_v = cache.update(k_new, v_new, cache_length=5)
+        result_k, _result_v = cache.update(k_new, v_new, cache_length=5)
         assert result_k.shape[1] == 5
 
     def test_cache_load_state_dict_invalid_shape(self):

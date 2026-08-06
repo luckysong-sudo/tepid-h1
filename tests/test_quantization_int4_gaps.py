@@ -21,10 +21,10 @@ class TestQuantizationINT4Coverage(unittest.TestCase):
             group_size=4,
             symmetric=True,
         )
-        quantized, scales, zeros = _quantize_int4(weight, config)
+        quantized, _scales, _zeros = _quantize_int4(weight, config)
         # INT4 packs two values per byte
         self.assertEqual(quantized.shape, torch.Size([4, 8]))
-        self.assertIsNone(zeros)
+        self.assertIsNone(_zeros)
 
     def test_quantize_int4_asymmetric_grouped(self):
         """Test INT4 asymmetric with group_size > 0."""
@@ -34,9 +34,9 @@ class TestQuantizationINT4Coverage(unittest.TestCase):
             group_size=4,
             symmetric=False,
         )
-        quantized, scales, zeros = _quantize_int4(weight, config)
+        quantized, _scales, _zeros = _quantize_int4(weight, config)
         self.assertEqual(quantized.shape, torch.Size([4, 8]))
-        self.assertIsNotNone(zeros)
+        self.assertIsNotNone(_zeros)
 
     def test_quantize_int4_small_tensor(self):
         """Test INT4 with small tensor."""
@@ -46,10 +46,10 @@ class TestQuantizationINT4Coverage(unittest.TestCase):
             group_size=4,
             symmetric=True,
         )
-        quantized, scales, zeros = _quantize_int4(weight, config)
+        quantized, _scales, _zeros = _quantize_int4(weight, config)
         # 4 elements -> 2 bytes after packing
         self.assertEqual(quantized.shape, torch.Size([1, 2]))
-        self.assertIsNone(zeros)
+        self.assertIsNone(_zeros)
 
     def test_quantize_int4_large_group_size(self):
         """Test INT4 with large group_size."""
@@ -59,10 +59,10 @@ class TestQuantizationINT4Coverage(unittest.TestCase):
             group_size=16,
             symmetric=True,
         )
-        quantized, scales, zeros = _quantize_int4(weight, config)
+        quantized, _scales, _zeros = _quantize_int4(weight, config)
         # 16 elements -> 8 bytes after packing
         self.assertEqual(quantized.shape, torch.Size([2, 8]))
-        self.assertIsNone(zeros)
+        self.assertIsNone(_zeros)
 
     def test_quantize_int4_single_element(self):
         """Test INT4 with single element tensor."""
@@ -72,10 +72,10 @@ class TestQuantizationINT4Coverage(unittest.TestCase):
             group_size=1,
             symmetric=True,
         )
-        quantized, scales, zeros = _quantize_int4(weight, config)
+        quantized, _scales, _zeros = _quantize_int4(weight, config)
         # 1 element -> 1 byte
         self.assertEqual(quantized.shape, torch.Size([1, 1]))
-        self.assertIsNone(zeros)
+        self.assertIsNone(_zeros)
 
 
 if __name__ == "__main__":

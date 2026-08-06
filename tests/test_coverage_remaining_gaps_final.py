@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 try:
     import torch
@@ -129,8 +129,7 @@ class TestExperimentsCudaSeed(unittest.TestCase):
     @unittest.skipIf(torch is None or not torch.cuda.is_available(), "CUDA not available")
     def test_cuda_seed_in_trial(self):
         """Test CUDA seed is set during trial execution."""
-        import torch
-        from tepid_h1.experiments import run_paired_smoke, PairedExperimentConfig
+        from tepid_h1.experiments import PairedExperimentConfig, run_paired_smoke
 
         # Just verify the function runs without error on CUDA
         config = PairedExperimentConfig(
@@ -146,7 +145,7 @@ class TestExperimentsCudaSeed(unittest.TestCase):
         try:
             report = run_paired_smoke(config)
             self.assertIn("trials", report)
-        except Exception as e:
+        except (RuntimeError, AssertionError) as e:
             # Skip if CUDA execution fails for other reasons
             self.skipTest(f"CUDA execution failed: {e}")
 
@@ -157,6 +156,7 @@ class TestTrainingNonFinitePerplexity(unittest.TestCase):
     def test_non_finite_perplexity_raises(self):
         """Test that NonFiniteTrainingError is raised for non-finite perplexity."""
         import math
+
         from tepid_h1.training import NonFiniteTrainingError
 
         with self.assertRaises(NonFiniteTrainingError):
@@ -173,6 +173,7 @@ class TestTrainingCudaRNGState(unittest.TestCase):
         """Test load_checkpoint with CUDA RNG states."""
         import tempfile
         from pathlib import Path
+
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
         from tepid_h1.training import load_checkpoint, save_checkpoint
@@ -257,6 +258,7 @@ class TestQuantizationInt4PerTensor(unittest.TestCase):
     def test_int4_grouped_symmetric_works(self):
         """Test INT4 quantization with valid group_size symmetric."""
         import torch
+
         from tepid_h1.quantization import QuantizationConfig, QuantizationMode, _quantize_int4
 
         weight = torch.randn(4, 16)

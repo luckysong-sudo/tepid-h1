@@ -35,22 +35,19 @@ class TestCLIMoERouterCountsNone(unittest.TestCase):
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False, mode='w') as report:
             report_path = report.name
 
-        try:
-            with patch.object(sys, "argv", [
-                "tepid-h1", "train-smoke",
-                "--training", corpus_path,
-                "--inventory", "configs/data_inventory.example.json",
-                "--steps", "1",
-                "--batch-size", "1",
-                "--sequence-length", "8",
-                "--report", report_path,
-            ]):
-                # train-smoke requires --corpus, not --training
-                with self.assertRaises(SystemExit):
-                    main()
-        finally:
-            Path(corpus_path).unlink(missing_ok=True)
-            Path(report_path).unlink(missing_ok=True)
+        with patch.object(sys, "argv", [
+            "tepid-h1", "train-smoke",
+            "--training", corpus_path,
+            "--inventory", "configs/data_inventory.example.json",
+            "--steps", "1",
+            "--batch-size", "1",
+            "--sequence-length", "8",
+            "--report", report_path,
+        ]), self.assertRaises(SystemExit):
+            # train-smoke requires --corpus, not --training
+            main()
+        Path(corpus_path).unlink(missing_ok=True)
+        Path(report_path).unlink(missing_ok=True)
 
 
 class TestCLIValidateGovernedSplitIsolation(unittest.TestCase):
@@ -76,10 +73,9 @@ class TestCLIValidateGovernedSplitIsolation(unittest.TestCase):
                 "--batch-size", "1",
                 "--sequence-length", "8",
                 "--report", report_path,
-            ]):
+            ]), self.assertRaises((ValueError, SystemExit)):
                 # Should fail due to missing --corpus
-                with self.assertRaises((ValueError, SystemExit)):
-                    main()
+                main()
         finally:
             for path in [validation_path, report_path]:
                 Path(path).unlink(missing_ok=True)

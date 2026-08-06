@@ -84,7 +84,7 @@ class TestRetrievalCoverageGaps(unittest.TestCase):
             prompt="prompt text",
             expected_answer="answer",
         )
-        with self.assertRaises(Exception):
+        with self.assertRaises((ValueError, AttributeError)):
             case.case_id = "modified"
 
     def test_write_retrieval_suite_multi_cases(self):
