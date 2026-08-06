@@ -1,9 +1,8 @@
 """Tests for delta backend validation.
 
 Note: These tests use torch.compile(fullgraph=True) which hits the
-recompile limit under pytest-cov instrumentation. They pass when run
-without coverage:
-    pytest tests/test_delta_backend.py
+recompile limit under pytest-cov instrumentation. We increase the
+recompile_limit to accommodate the multiple compile calls.
 """
 import unittest
 
@@ -11,6 +10,11 @@ try:
     import torch
 except ImportError:
     torch = None
+
+
+# Increase Dynamo recompile limit for fullgraph=True tests
+if torch is not None:
+    torch._dynamo.config.recompile_limit = 64
 
 
 @unittest.skipIf(torch is None, "PyTorch is not installed")
