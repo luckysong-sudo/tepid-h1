@@ -47,16 +47,18 @@ class CLICommandTests(unittest.TestCase):
         from tepid_h1.cli import build_parser
 
         parser = build_parser()
-        with tempfile.NamedTemporaryFile(suffix=".jsonl") as training:
-            with tempfile.NamedTemporaryFile(suffix=".jsonl") as benchmark:
-                args = parser.parse_args([
-                    "decontaminate",
-                    "--training", training.name,
-                    "--benchmark", benchmark.name,
-                ])
-                assert args.command == "decontaminate"
-                assert args.ngram_size == 5
-                assert args.threshold == 0.8
+        with (
+            tempfile.NamedTemporaryFile(suffix=".jsonl") as training,
+            tempfile.NamedTemporaryFile(suffix=".jsonl") as benchmark,
+        ):
+            args = parser.parse_args([
+                "decontaminate",
+                "--training", training.name,
+                "--benchmark", benchmark.name,
+            ])
+            assert args.command == "decontaminate"
+            assert args.ngram_size == 5
+            assert args.threshold == 0.8
 
     def test_tokenizer_benchmark_command(self):
         """Test tokenizer-benchmark command parsing."""
@@ -90,14 +92,16 @@ class CLICommandTests(unittest.TestCase):
         from tepid_h1.cli import build_parser
 
         parser = build_parser()
-        with tempfile.NamedTemporaryFile(suffix=".json") as corpus:
-            with tempfile.NamedTemporaryFile(suffix=".json") as inventory:
-                args = parser.parse_args([
-                    "compare-smoke",
-                    "--corpus", corpus.name,
-                    "--inventory", inventory.name,
-                ])
-                assert args.command == "compare-smoke"
+        with (
+            tempfile.NamedTemporaryFile(suffix=".json") as corpus,
+            tempfile.NamedTemporaryFile(suffix=".json") as inventory,
+        ):
+            args = parser.parse_args([
+                "compare-smoke",
+                "--corpus", corpus.name,
+                "--inventory", inventory.name,
+            ])
+            assert args.command == "compare-smoke"
 
     def test_moe_balance_report_command(self):
         """Test moe-balance-report command parsing."""
