@@ -8,6 +8,8 @@ from pathlib import Path
 from tepid_h1.evaluation.retrieval import generate_retrieval_suite
 from tepid_h1.experiments import PairedExperimentConfig, load_governed_corpus
 
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
 
 class TestRetrievalInvalidTokenCount(unittest.TestCase):
     """Test evaluation/retrieval.py invalid token count assertion (line 78-79)."""
@@ -36,7 +38,9 @@ class TestExperimentsNonDictRecord(unittest.TestCase):
             corpus_path = f.name
 
         try:
-            inventory_path = Path("configs/data_inventory.example.json")
+            inventory_path = _PROJECT_ROOT / "configs" / "data_inventory.example.json"
+            if not inventory_path.exists():
+                self.skipTest("Missing inventory file")
             config = PairedExperimentConfig(
                 steps=1,
                 batch_size=1,
@@ -61,7 +65,9 @@ class TestExperimentsInvalidJson(unittest.TestCase):
             corpus_path = f.name
 
         try:
-            inventory_path = Path("configs/data_inventory.example.json")
+            inventory_path = _PROJECT_ROOT / "configs" / "data_inventory.example.json"
+            if not inventory_path.exists():
+                self.skipTest("Missing inventory file")
             config = PairedExperimentConfig(
                 steps=1,
                 batch_size=1,
