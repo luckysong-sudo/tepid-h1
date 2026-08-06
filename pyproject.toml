@@ -40,4 +40,5 @@ testpaths = ["tests"]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "cov_excluded: tests excluded from coverage (e.g., torch.compile tests)",
+    "gpu: tests requiring GPU (skipped on CPU)",
 ]
