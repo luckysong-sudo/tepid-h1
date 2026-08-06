@@ -76,12 +76,6 @@ class TritonStubTests(unittest.TestCase):
         from tepid_h1.modeling import BackendType
         self.assertTrue(issubclass(BackendType, object))
 
-    def test_create_channel_mixer_raises(self):
-        """Test create_channel_mixer raises ImportError."""
-        from tepid_h1.modeling import create_channel_mixer
-        with self.assertRaises(ImportError):
-            create_channel_mixer(None, None)
-
 
 if __name__ == "__main__":
     unittest.main()

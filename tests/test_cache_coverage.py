@@ -41,7 +41,7 @@ class AttentionCacheMissingCoverageTests(unittest.TestCase):
         k = torch.randn(1, 3, 2, 8)
         v = torch.randn(1, 3, 2, 8)
         # cache_length should be at least k_new shape
-        k_out, v_out = cache.update(k, v, cache_length=3)
+        k_out, _v_out = cache.update(k, v, cache_length=3)
         self.assertEqual(k_out.shape[1], 3)
 
     def test_load_state_dict_invalid_device_string(self):
@@ -56,7 +56,7 @@ class AttentionCacheMissingCoverageTests(unittest.TestCase):
             "k_cache": torch.randn(1, 2, 3, 8),
             "v_cache": torch.randn(1, 2, 3, 8),
         }
-        with self.assertRaises(Exception):
+        with self.assertRaises((RuntimeError, ValueError)):
             cache.load_state_dict(state)
 
     def test_load_state_dict_unknown_dtype(self):
@@ -111,7 +111,7 @@ class AttentionCacheMissingCoverageTests(unittest.TestCase):
         cache = AttentionCache()
         k = torch.randn(1, 3, 2, 8)
         v = torch.randn(1, 3, 2, 8)
-        k_out, v_out = cache.update(k, v, cache_length=3)
+        k_out, _v_out = cache.update(k, v, cache_length=3)
         self.assertEqual(k_out.shape, (1, 3, 2, 8))
 
     def test_update_with_cache_length_larger(self):
@@ -121,7 +121,7 @@ class AttentionCacheMissingCoverageTests(unittest.TestCase):
         cache = AttentionCache()
         k = torch.randn(1, 3, 2, 8)
         v = torch.randn(1, 3, 2, 8)
-        k_out, v_out = cache.update(k, v, cache_length=10)
+        k_out, _v_out = cache.update(k, v, cache_length=10)
         self.assertEqual(k_out.shape, (1, 3, 2, 8))
 
     def test_update_preserves_batch_dim(self):
@@ -131,7 +131,7 @@ class AttentionCacheMissingCoverageTests(unittest.TestCase):
         cache = AttentionCache()
         k = torch.randn(2, 3, 2, 8)
         v = torch.randn(2, 3, 2, 8)
-        k_out, v_out = cache.update(k, v)
+        k_out, _v_out = cache.update(k, v)
         self.assertEqual(k_out.shape[0], 2)
 
     def test_state_dict_returns_tensor_copies(self):

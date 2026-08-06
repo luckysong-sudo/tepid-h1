@@ -181,7 +181,7 @@ class PairedCorpusStatsTests(unittest.TestCase):
         from tepid_h1.data.stats import load_paired_corpus_records
         corpus_path = tempfile.mktemp(suffix='.jsonl')
         try:
-            with open(corpus_path, 'w') as f:
+            with open(corpus_path, 'w'):
                 pass
             records = load_paired_corpus_records(corpus_path)
             self.assertEqual(len(records), 0)
@@ -196,7 +196,7 @@ class PairedCorpusStatsTests(unittest.TestCase):
         from tepid_h1.data.stats import summarize_paired_corpus
         corpus_path = tempfile.mktemp(suffix='.jsonl')
         try:
-            with open(corpus_path, 'w') as f:
+            with open(corpus_path, 'w'):
                 pass
             with self.assertRaisesRegex(ValueError, "at least one record"):
                 summarize_paired_corpus(corpus_path)

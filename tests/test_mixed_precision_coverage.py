@@ -125,7 +125,11 @@ class MixedPrecisionToDeviceTests(unittest.TestCase):
 
     def test_to_device_with_fp16_mode(self):
         """Test to_device converts to half when mode is FP16."""
-        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager, PrecisionMode
+        from tepid_h1.mixed_precision import (
+            MixedPrecisionConfig,
+            MixedPrecisionManager,
+            PrecisionMode,
+        )
 
         config = MixedPrecisionConfig(enabled=True, mode=PrecisionMode.FP16)
         manager = MixedPrecisionManager(config)
@@ -135,7 +139,11 @@ class MixedPrecisionToDeviceTests(unittest.TestCase):
 
     def test_to_device_with_bf16_mode(self):
         """Test to_device does not convert when mode is BF16 on CPU."""
-        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager, PrecisionMode
+        from tepid_h1.mixed_precision import (
+            MixedPrecisionConfig,
+            MixedPrecisionManager,
+            PrecisionMode,
+        )
 
         config = MixedPrecisionConfig(enabled=True, mode=PrecisionMode.BF16)
         manager = MixedPrecisionManager(config)
@@ -145,7 +153,11 @@ class MixedPrecisionToDeviceTests(unittest.TestCase):
 
     def test_to_device_with_fp32_mode(self):
         """Test to_device keeps fp32 when mode is FP32."""
-        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager, PrecisionMode
+        from tepid_h1.mixed_precision import (
+            MixedPrecisionConfig,
+            MixedPrecisionManager,
+            PrecisionMode,
+        )
 
         config = MixedPrecisionConfig(enabled=True, mode=PrecisionMode.FP32)
         manager = MixedPrecisionManager(config)

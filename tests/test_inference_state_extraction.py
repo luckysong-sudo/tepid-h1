@@ -14,8 +14,9 @@ class InferenceStateExtractionTests(unittest.TestCase):
     """Test _extract_delta_states and _extract_attention_states."""
 
     def test_extract_delta_states_with_none(self):
-        from tepid_h1.inference import _extract_delta_states
         from dataclasses import dataclass
+
+        from tepid_h1.inference import _extract_delta_states
 
         @dataclass
         class MockOutput:
@@ -25,8 +26,9 @@ class InferenceStateExtractionTests(unittest.TestCase):
         self.assertIsNone(result)
 
     def test_extract_delta_states_with_tuple(self):
-        from tepid_h1.inference import _extract_delta_states
         from dataclasses import dataclass
+
+        from tepid_h1.inference import _extract_delta_states
 
         @dataclass
         class MockOutput:
@@ -37,8 +39,9 @@ class InferenceStateExtractionTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
 
     def test_extract_attention_states_with_none(self):
-        from tepid_h1.inference import _extract_attention_states
         from dataclasses import dataclass
+
+        from tepid_h1.inference import _extract_attention_states
 
         @dataclass
         class MockOutput:
@@ -48,8 +51,9 @@ class InferenceStateExtractionTests(unittest.TestCase):
         self.assertIsNone(result)
 
     def test_extract_attention_states_with_tuple(self):
-        from tepid_h1.inference import _extract_attention_states, AttentionState
         from dataclasses import dataclass
+
+        from tepid_h1.inference import AttentionState, _extract_attention_states
 
         @dataclass
         class MockOutput:
@@ -129,7 +133,7 @@ class InferenceEOSTests(unittest.TestCase):
 
         input_ids = torch.randint(0, config.vocab_size, (1, 4))
         # EOS token ID should be within vocab_size
-        generated_ids, metadata = engine.generate(
+        generated_ids, _metadata = engine.generate(
             input_ids,
             max_new_tokens=10,
             eos_token_id=config.vocab_size - 1,

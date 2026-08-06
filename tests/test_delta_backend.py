@@ -12,9 +12,10 @@ except ImportError:
     torch = None
 
 
-# Increase Dynamo recompile limit for fullgraph=True tests
+# Increase Dynamo cache size limit for fullgraph=True tests
+# torch._dynamo.config.recompile_limit was removed in PyTorch 2.5+
 if torch is not None:
-    torch._dynamo.config.recompile_limit = 64
+    torch._dynamo.config.cache_size_limit = 64
 
 
 @unittest.skipIf(torch is None, "PyTorch is not installed")

@@ -108,8 +108,9 @@ class AgentRuntimeTests(unittest.TestCase):
 
     def test_record_with_telemetry(self):
         from unittest.mock import MagicMock
+
+        from tepid_h1.agent.protocols import FinalAnswer, RuntimeState
         from tepid_h1.agent.runtime import AgentRuntime, RuntimeDependencies
-        from tepid_h1.agent.protocols import RuntimeState, AgentAction, FinalAnswer
         deps = MagicMock(spec=RuntimeDependencies)
         deps.telemetry = MagicMock()
         deps.model = MagicMock()
@@ -125,8 +126,9 @@ class AgentRuntimeTests(unittest.TestCase):
 
     def test_record_without_telemetry(self):
         from unittest.mock import MagicMock
+
+        from tepid_h1.agent.protocols import FinalAnswer, RuntimeState
         from tepid_h1.agent.runtime import AgentRuntime, RuntimeDependencies
-        from tepid_h1.agent.protocols import RuntimeState, FinalAnswer
         deps = MagicMock(spec=RuntimeDependencies)
         deps.telemetry = None
         deps.model = MagicMock()

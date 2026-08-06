@@ -82,8 +82,9 @@ class CLIRuntimePathTests(unittest.TestCase):
 
     def test_write_payload_no_report(self):
         """Test _write_payload with None report."""
-        from tepid_h1.cli import _write_payload
         import io
+
+        from tepid_h1.cli import _write_payload
 
         old_stdout = sys.stdout
         sys.stdout = io.StringIO()
@@ -105,9 +106,8 @@ class CLIValidationTests(unittest.TestCase):
 
         with patch.object(sys, "argv", ["tepid-h1", "train-smoke", "--steps", "0",
                                          "--batch-size", "1", "--sequence-length", "8",
-                                         "--learning-rate", "0.001"]):
-            with self.assertRaisesRegex(ValueError, "positive"):
-                main()
+                                         "--learning-rate", "0.001"]), self.assertRaisesRegex(ValueError, "positive"):
+            main()
 
     def test_main_train_smoke_invalid_batch_size(self):
         """Test train-smoke with invalid batch size."""
@@ -115,9 +115,8 @@ class CLIValidationTests(unittest.TestCase):
 
         with patch.object(sys, "argv", ["tepid-h1", "train-smoke", "--steps", "1",
                                          "--batch-size", "0", "--sequence-length", "8",
-                                         "--learning-rate", "0.001"]):
-            with self.assertRaisesRegex(ValueError, "positive"):
-                main()
+                                         "--learning-rate", "0.001"]), self.assertRaisesRegex(ValueError, "positive"):
+            main()
 
     def test_main_train_smoke_invalid_sequence_length(self):
         """Test train-smoke with invalid sequence length."""
@@ -125,9 +124,8 @@ class CLIValidationTests(unittest.TestCase):
 
         with patch.object(sys, "argv", ["tepid-h1", "train-smoke", "--steps", "1",
                                          "--batch-size", "1", "--sequence-length", "1",
-                                         "--learning-rate", "0.001"]):
-            with self.assertRaisesRegex(ValueError, "between"):
-                main()
+                                         "--learning-rate", "0.001"]), self.assertRaisesRegex(ValueError, "between"):
+            main()
 
     def test_main_train_smoke_invalid_learning_rate(self):
         """Test train-smoke with invalid learning rate."""
@@ -135,9 +133,8 @@ class CLIValidationTests(unittest.TestCase):
 
         with patch.object(sys, "argv", ["tepid-h1", "train-smoke", "--steps", "1",
                                          "--batch-size", "1", "--sequence-length", "8",
-                                         "--learning-rate", "0"]):
-            with self.assertRaisesRegex(ValueError, "positive"):
-                main()
+                                         "--learning-rate", "0"]), self.assertRaisesRegex(ValueError, "positive"):
+            main()
 
     def test_main_train_smoke_invalid_weight_decay(self):
         """Test train-smoke with invalid weight decay."""
@@ -145,9 +142,8 @@ class CLIValidationTests(unittest.TestCase):
 
         with patch.object(sys, "argv", ["tepid-h1", "train-smoke", "--steps", "1",
                                          "--batch-size", "1", "--sequence-length", "8",
-                                         "--learning-rate", "0.001", "--weight-decay", "-0.1"]):
-            with self.assertRaisesRegex(ValueError, "non-negative"):
-                main()
+                                         "--learning-rate", "0.001", "--weight-decay", "-0.1"]), self.assertRaisesRegex(ValueError, "non-negative"):
+            main()
 
     def test_main_train_smoke_invalid_adam_beta1(self):
         """Test train-smoke with invalid adam_beta1."""
@@ -155,9 +151,8 @@ class CLIValidationTests(unittest.TestCase):
 
         with patch.object(sys, "argv", ["tepid-h1", "train-smoke", "--steps", "1",
                                          "--batch-size", "1", "--sequence-length", "8",
-                                         "--learning-rate", "0.001", "--adam-beta1", "1.5"]):
-            with self.assertRaisesRegex(ValueError, "Adam"):
-                main()
+                                         "--learning-rate", "0.001", "--adam-beta1", "1.5"]), self.assertRaisesRegex(ValueError, "Adam"):
+            main()
 
     def test_main_train_smoke_invalid_adam_beta2(self):
         """Test train-smoke with invalid adam_beta2."""
@@ -165,6 +160,5 @@ class CLIValidationTests(unittest.TestCase):
 
         with patch.object(sys, "argv", ["tepid-h1", "train-smoke", "--steps", "1",
                                          "--batch-size", "1", "--sequence-length", "8",
-                                         "--learning-rate", "0.001", "--adam-beta2", "-0.1"]):
-            with self.assertRaisesRegex(ValueError, "Adam"):
-                main()
+                                         "--learning-rate", "0.001", "--adam-beta2", "-0.1"]), self.assertRaisesRegex(ValueError, "Adam"):
+            main()

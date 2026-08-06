@@ -149,7 +149,11 @@ class TestMixedPrecisionGPUPaths:
 
     def test_to_device_cpu_no_conversion(self):
         """Test to_device on CPU with BF16 mode (no conversion)."""
-        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager, PrecisionMode
+        from tepid_h1.mixed_precision import (
+            MixedPrecisionConfig,
+            MixedPrecisionManager,
+            PrecisionMode,
+        )
 
         config = MixedPrecisionConfig(enabled=True, mode=PrecisionMode.BF16)
         manager = MixedPrecisionManager(config)
@@ -161,7 +165,11 @@ class TestMixedPrecisionGPUPaths:
 
     def test_to_device_cpu_fp16_conversion(self):
         """Test to_device on CPU with FP16 mode."""
-        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager, PrecisionMode
+        from tepid_h1.mixed_precision import (
+            MixedPrecisionConfig,
+            MixedPrecisionManager,
+            PrecisionMode,
+        )
 
         config = MixedPrecisionConfig(enabled=True, mode=PrecisionMode.FP16)
         manager = MixedPrecisionManager(config)

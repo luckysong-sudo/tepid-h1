@@ -74,8 +74,9 @@ class TestTokenizerBenchmarkCoverage:
 
     def test_empty_token_ids_raises(self):
         """Test that empty token_ids raises ValueError (line 116)."""
-        from tepid_h1.data.tokenizer_benchmark import benchmark_candidate
         from dataclasses import dataclass
+
+        from tepid_h1.data.tokenizer_benchmark import benchmark_candidate
 
         @dataclass
         class Sample:
@@ -104,8 +105,9 @@ class TestCLICoverage:
 
     def test_plan_command_output(self):
         """Test plan command output."""
-        from tepid_h1.cli import main
         import sys
+
+        from tepid_h1.cli import main
 
         with patch.object(sys, 'argv', ['cli', 'plan']):
             result = main()
@@ -113,9 +115,9 @@ class TestCLICoverage:
 
     def test_data_audit_command(self):
         """Test data-audit command."""
-        from tepid_h1.cli import main
         import sys
-        import json
+
+        from tepid_h1.cli import main
 
         inventory = {
             "schema_version": 1,
@@ -138,8 +140,9 @@ class TestCLICoverage:
 
     def test_decontaminate_command(self):
         """Test decontaminate command."""
-        from tepid_h1.cli import main
         import sys
+
+        from tepid_h1.cli import main
 
         with tempfile.NamedTemporaryFile(mode='w', suffix='.jsonl', delete=False) as f1:
             f1.write('{"id": "1", "source_id": "s1", "domain": "d1", "text": "hello world"}\n')
@@ -269,8 +272,9 @@ class TestExperimentsCoverage:
 
     def test_records_to_batches(self):
         """Test _records_to_batches function."""
-        from tepid_h1.experiments import _records_to_batches
         from dataclasses import dataclass
+
+        from tepid_h1.experiments import _records_to_batches
 
         @dataclass
         class Config:
@@ -291,8 +295,9 @@ class TestExperimentsCoverage:
 
     def test_records_to_batches_with_start_step(self):
         """Test _records_to_batches with start_step."""
-        from tepid_h1.experiments import _records_to_batches
         from dataclasses import dataclass
+
+        from tepid_h1.experiments import _records_to_batches
 
         @dataclass
         class Config:
@@ -310,8 +315,9 @@ class TestExperimentsCoverage:
 
     def test_validate_governed_split_isolation_same_file(self):
         """Test isolation validation with same file."""
-        from tepid_h1.experiments import validate_governed_split_isolation
         from dataclasses import dataclass
+
+        from tepid_h1.experiments import validate_governed_split_isolation
 
         @dataclass
         class MockCorpus:
@@ -327,8 +333,9 @@ class TestExperimentsCoverage:
 
     def test_validate_governed_split_isolation_same_source(self):
         """Test isolation validation with same source_id."""
-        from tepid_h1.experiments import validate_governed_split_isolation
         from dataclasses import dataclass
+
+        from tepid_h1.experiments import validate_governed_split_isolation
 
         @dataclass
         class MockCorpus:
@@ -344,8 +351,9 @@ class TestExperimentsCoverage:
 
     def test_validate_governed_split_isolation_overlapping_ids(self):
         """Test isolation validation with overlapping record IDs."""
-        from tepid_h1.experiments import validate_governed_split_isolation
         from dataclasses import dataclass
+
+        from tepid_h1.experiments import validate_governed_split_isolation
 
         @dataclass
         class MockCorpus:
@@ -368,8 +376,9 @@ class TestMixedPrecisionCoverage:
 
     def test_scale_loss_without_scaler(self):
         """Test scale_loss when scaler is None."""
-        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager
         import torch
+
+        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager
 
         config = MixedPrecisionConfig(enabled=False)
         manager = MixedPrecisionManager(config)
@@ -400,8 +409,13 @@ class TestMixedPrecisionCoverage:
 
     def test_to_device_fp16(self):
         """Test to_device with FP16 mode."""
-        from tepid_h1.mixed_precision import MixedPrecisionConfig, MixedPrecisionManager, PrecisionMode
         import torch
+
+        from tepid_h1.mixed_precision import (
+            MixedPrecisionConfig,
+            MixedPrecisionManager,
+            PrecisionMode,
+        )
 
         config = MixedPrecisionConfig(enabled=True, mode=PrecisionMode.FP16)
         manager = MixedPrecisionManager(config)
@@ -435,6 +449,7 @@ class TestTrainingCoverage:
         """Test load_checkpoint with unsupported schema."""
         import tempfile
         from pathlib import Path
+
         from tepid_h1.training import load_checkpoint
 
         with tempfile.NamedTemporaryFile(suffix='.pt', delete=False) as f:
@@ -451,9 +466,10 @@ class TestTrainingCoverage:
         """Test load_checkpoint with invalid step type."""
         import tempfile
         from pathlib import Path
-        from tepid_h1.training import load_checkpoint
+
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import load_checkpoint
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -480,9 +496,10 @@ class TestTrainingCoverage:
         """Test load_checkpoint with invalid metadata type."""
         import tempfile
         from pathlib import Path
-        from tepid_h1.training import load_checkpoint
+
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import load_checkpoint
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -510,9 +527,10 @@ class TestTrainingCoverage:
         """Test load_checkpoint with invalid model_state type."""
         import tempfile
         from pathlib import Path
-        from tepid_h1.training import load_checkpoint
+
         from tepid_h1.config import TepidH1Config
         from tepid_h1.modeling import TepidH1CausalLM
+        from tepid_h1.training import load_checkpoint
 
         config = TepidH1Config.smoke()
         model = TepidH1CausalLM(config)
@@ -545,8 +563,9 @@ class TestQuantizationCoverage:
 
     def test_pack_int4_zero_tensor(self):
         """Test _pack_int4 with zero tensor."""
-        from tepid_h1.quantization import _pack_int4
         import torch
+
+        from tepid_h1.quantization import _pack_int4
 
         weights = torch.zeros(4, 4)
         packed = _pack_int4(weights)
@@ -554,8 +573,9 @@ class TestQuantizationCoverage:
 
     def test_dequantize_int4_empty_last_dim(self):
         """Test _dequantize_int4 with empty last dimension."""
-        from tepid_h1.quantization import _dequantize_int4
         import torch
+
+        from tepid_h1.quantization import _dequantize_int4
 
         packed = torch.zeros(4, 0, dtype=torch.uint8)
         scales = torch.ones(4, 1)
@@ -566,8 +586,9 @@ class TestQuantizationCoverage:
 
     def test_dequantize_tensor_without_zeros(self):
         """Test _dequantize_tensor without zeros."""
-        from tepid_h1.quantization import _dequantize_tensor
         import torch
+
+        from tepid_h1.quantization import _dequantize_tensor
 
         quantized = torch.tensor([[1.0, 2.0], [3.0, 4.0]])
         scales = torch.tensor([[2.0], [4.0]])
@@ -579,8 +600,8 @@ class TestQuantizationCoverage:
 
     def test_quantize_model_with_skip_layers(self):
         """Test quantize_model with skip_layers."""
-        from tepid_h1.quantization import quantize_model, QuantizationConfig
-        import torch
+
+        from tepid_h1.quantization import QuantizationConfig, quantize_model
 
         class SimpleModel(nn.Module):
             def __init__(self):
@@ -599,8 +620,8 @@ class TestQuantizationCoverage:
 
     def test_quantize_model_no_linear_layers(self):
         """Test quantize_model with no Linear layers."""
-        from tepid_h1.quantization import quantize_model, QuantizationConfig
-        import torch
+
+        from tepid_h1.quantization import QuantizationConfig, quantize_model
 
         class NoLinearModel(nn.Module):
             def __init__(self):
@@ -636,8 +657,8 @@ class TestInferenceCoverage:
 
     def test_inference_engine_init(self):
         """Test InferenceEngine initialization."""
-        from tepid_h1.inference import InferenceEngine
         from tepid_h1.config import TepidH1Config
+        from tepid_h1.inference import InferenceEngine
         from tepid_h1.modeling import TepidH1CausalLM
 
         config = TepidH1Config.smoke()
@@ -698,16 +719,18 @@ class TestLoggingUtilsCoverage:
 
     def test_setup_logging(self):
         """Test setup_logging with valid level."""
-        from tepid_h1.logging_utils import setup_logging
         import logging
+
+        from tepid_h1.logging_utils import setup_logging
 
         logger = setup_logging(level="DEBUG")
         assert logger.level == logging.DEBUG
 
     def test_text_formatter(self):
         """Test text formatter."""
-        from tepid_h1.logging_utils import _TextFormatter
         import logging
+
+        from tepid_h1.logging_utils import _TextFormatter
 
         formatter = _TextFormatter()
         record = logging.LogRecord(
@@ -719,9 +742,9 @@ class TestLoggingUtilsCoverage:
 
     def test_json_formatter(self):
         """Test JSON formatter."""
-        from tepid_h1.logging_utils import _JsonFormatter
         import logging
-        import json
+
+        from tepid_h1.logging_utils import _JsonFormatter
 
         formatter = _JsonFormatter()
         record = logging.LogRecord(
@@ -765,7 +788,7 @@ class TestLoRACoverage:
 
     def test_lora_linear_init(self):
         """Test LoRA linear layer initialization."""
-        from tepid_h1.lora import LoRALinear, LoRAConfig
+        from tepid_h1.lora import LoRAConfig, LoRALinear
 
         base_layer = nn.Linear(10, 10)
         config = LoRAConfig(r=4)
@@ -807,24 +830,27 @@ class TestCacheCoverage:
 
     def test_cache_k_requires_v(self):
         """Test that k_cache requires v_cache."""
-        from tepid_h1.modeling.cache import AttentionCache
         import torch
+
+        from tepid_h1.modeling.cache import AttentionCache
 
         with pytest.raises(ValueError, match="k_cache requires v_cache"):
             AttentionCache(k_cache=torch.randn(1, 2, 4, 8))
 
     def test_cache_v_requires_k(self):
         """Test that v_cache requires k_cache."""
-        from tepid_h1.modeling.cache import AttentionCache
         import torch
+
+        from tepid_h1.modeling.cache import AttentionCache
 
         with pytest.raises(ValueError, match="v_cache requires k_cache"):
             AttentionCache(v_cache=torch.randn(1, 2, 4, 8))
 
     def test_cache_to_device(self):
         """Test cache device transfer."""
-        from tepid_h1.modeling.cache import AttentionCache
         import torch
+
+        from tepid_h1.modeling.cache import AttentionCache
 
         cache = AttentionCache(
             k_cache=torch.randn(2, 4, 8, 16),
@@ -835,20 +861,22 @@ class TestCacheCoverage:
 
     def test_cache_update_first_update(self):
         """Test cache first update."""
-        from tepid_h1.modeling.cache import AttentionCache
         import torch
+
+        from tepid_h1.modeling.cache import AttentionCache
 
         cache = AttentionCache()
         k_new = torch.randn(1, 2, 4, 8)
         v_new = torch.randn(1, 2, 4, 8)
-        result_k, result_v = cache.update(k_new, v_new)
+        result_k, _result_v = cache.update(k_new, v_new)
         assert cache.seq_len == 2
         assert result_k.shape == (1, 2, 4, 8)
 
     def test_cache_reset(self):
         """Test cache reset."""
-        from tepid_h1.modeling.cache import AttentionCache
         import torch
+
+        from tepid_h1.modeling.cache import AttentionCache
 
         cache = AttentionCache(
             k_cache=torch.randn(1, 2, 4, 8),
@@ -872,8 +900,9 @@ class TestCacheCoverage:
 
     def test_cache_state_dict(self):
         """Test cache state_dict and load_state_dict."""
-        from tepid_h1.modeling.cache import AttentionCache
         import torch
+
+        from tepid_h1.modeling.cache import AttentionCache
 
         cache = AttentionCache(
             k_cache=torch.randn(1, 2, 4, 8),
@@ -898,8 +927,9 @@ class TestLayersCoverage:
 
     def test_swi_glu_forward(self):
         """Test SwiGLU forward pass."""
-        from tepid_h1.modeling.layers import SwiGLU
         import torch
+
+        from tepid_h1.modeling.layers import SwiGLU
 
         swiglu = SwiGLU(hidden_size=64, intermediate_size=128)
         x = torch.randn(2, 8, 64)
@@ -908,8 +938,9 @@ class TestLayersCoverage:
 
     def test_rms_norm(self):
         """Test RMSNorm forward pass."""
-        from tepid_h1.modeling.layers import RMSNorm
         import torch
+
+        from tepid_h1.modeling.layers import RMSNorm
 
         norm = RMSNorm(hidden_size=64, eps=1e-6)
         x = torch.randn(2, 8, 64)
@@ -918,8 +949,9 @@ class TestLayersCoverage:
 
     def test_moerouter_stats(self):
         """Test MoERouterStats balance report."""
-        from tepid_h1.modeling.layers import MoERouterStats
         import torch
+
+        from tepid_h1.modeling.layers import MoERouterStats
 
         stats = MoERouterStats(
             expert_counts=torch.tensor([10, 20, 30, 40]),
@@ -931,8 +963,9 @@ class TestLayersCoverage:
 
     def test_moerouter_stats_invalid_cv(self):
         """Test MoERouterStats with invalid max_load_cv."""
-        from tepid_h1.modeling.layers import MoERouterStats
         import torch
+
+        from tepid_h1.modeling.layers import MoERouterStats
 
         stats = MoERouterStats(
             expert_counts=torch.tensor([10, 20, 30, 40]),

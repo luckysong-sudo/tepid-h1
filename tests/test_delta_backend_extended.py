@@ -161,9 +161,9 @@ class DeltaBackendEdgeCaseTests(unittest.TestCase):
 
     def test_compare_chunked_with_even_split(self):
         """Test chunked comparison with even split."""
-        from tepid_h1.evaluation.delta_backend import _compare_chunked
         from tepid_h1.config import TepidH1Config
-        from tepid_h1.modeling.layers import GatedDeltaMemoryReference, GatedDeltaMemoryEager
+        from tepid_h1.evaluation.delta_backend import _compare_chunked
+        from tepid_h1.modeling.layers import GatedDeltaMemoryEager, GatedDeltaMemoryReference
 
         model_config = TepidH1Config.smoke()
         reference = GatedDeltaMemoryReference(model_config)

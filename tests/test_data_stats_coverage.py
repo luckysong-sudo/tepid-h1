@@ -1,7 +1,7 @@
 """Tests for data/stats missing coverage lines."""
+import tempfile
 import unittest
 from pathlib import Path
-import tempfile
 
 try:
     HAS_TORCH = True
