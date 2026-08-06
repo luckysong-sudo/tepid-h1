@@ -38,6 +38,21 @@ class DataStatsTests(unittest.TestCase):
                 except PermissionError:
                     pass
 
+    def test_load_corpus_missing_text_field(self):
+        from tepid_h1.data import load_corpus
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                f.write('{"domain": "en"}\n')  # missing 'text' field
+            with self.assertRaisesRegex(TypeError, "text"):
+                load_corpus(corpus_path)
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
     def test_load_corpus_empty_file(self):
         from tepid_h1.data.tokenizer_benchmark import load_corpus
         corpus_path = tempfile.mktemp(suffix='.jsonl')
@@ -63,6 +78,23 @@ class DataStatsTests(unittest.TestCase):
             stats = summarize_paired_corpus(corpus_path)
             self.assertEqual(stats.record_count, 2)
             self.assertEqual(stats.domains, ("en",))
+        finally:
+            if Path(corpus_path).exists():
+                try:
+                    Path(corpus_path).unlink()
+                except PermissionError:
+                    pass
+
+    def test_summarize_paired_corpus_with_duplicates(self):
+        from tepid_h1.data import summarize_paired_corpus
+        corpus_path = tempfile.mktemp(suffix='.jsonl')
+        try:
+            with open(corpus_path, 'w') as f:
+                f.write('{"id": "1", "source_id": "src", "domain": "en", "token_ids": [1, 2, 3]}\n')
+                f.write('{"id": "1", "source_id": "src", "domain": "en", "token_ids": [4, 5, 6]}\n')
+            stats = summarize_paired_corpus(corpus_path)
+            self.assertEqual(stats.record_count, 2)
+            self.assertEqual(stats.duplicate_record_ids, ("1",))
         finally:
             if Path(corpus_path).exists():
                 try:
