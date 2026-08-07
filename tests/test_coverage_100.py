@@ -1,12 +1,11 @@
 """Tests for 100% coverage - covering remaining uncovered lines."""
 from __future__ import annotations
 
-import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 
 class TestCLIMoERouterCountsNone(unittest.TestCase):
@@ -32,11 +31,10 @@ class TestCLIMoERouterCountsNone(unittest.TestCase):
                 "--report", report_path,
             ]
             # Patch at source module level where TepidH1Model is imported
-            with patch.object(TepidH1Model, 'moe_router_counts', return_value=None):
-                with self.assertRaisesRegex(
+            with patch.object(TepidH1Model, 'moe_router_counts', return_value=None), self.assertRaisesRegex(
                     RuntimeError, "smoke model did not produce MoE routing statistics"
-                ):
-                    main()
+            ):
+                main()
         finally:
             sys.argv = old_argv
             Path(report_path).unlink(missing_ok=True)
@@ -65,6 +63,7 @@ class TestCacheToDeviceDtypeChange(unittest.TestCase):
     def test_to_with_dtype_change_updates_dtype(self):
         """Test to() with dtype change updates cache dtype."""
         import torch
+
         from tepid_h1.modeling.cache import AttentionCache
 
         k = torch.randn(1, 2, 3, 8)
@@ -72,7 +71,7 @@ class TestCacheToDeviceDtypeChange(unittest.TestCase):
         cache = AttentionCache(k_cache=k, v_cache=v)
 
         # Change dtype to trigger the conversion path
-        result = cache.to(dtype=torch.float16)
+        cache.to(dtype=torch.float16)
         # Should update dtype
         self.assertEqual(cache.dtype, torch.float16)
 
@@ -91,15 +90,6 @@ class TestModelingInitImports(unittest.TestCase):
             TepidH1CausalLM,
             TepidH1Model,
             TepidH1Output,
-            GQAAttentionReference,
-            GQAAttentionNative,
-            GatedDeltaMemoryEager,
-            GatedDeltaMemoryReference,
-            SwiGLU,
-            RoutedMoEReference,
-            TransformerBaselineCausalLM,
-            TransformerBaselineConfig,
-            TransformerBaselineModel,
         )
         self.assertIsNotNone(TepidH1CausalLM)
         self.assertIsNotNone(TepidH1Model)
