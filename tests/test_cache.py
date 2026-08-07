@@ -221,6 +221,16 @@ class AttentionCacheTests(unittest.TestCase):
         same = cache.to(device="cpu")
         self.assertIs(same, cache)
 
+    def test_to_same_device_dtype_no_copy(self):
+        """Test line 37: early return when device and dtype are unchanged."""
+        from tepid_h1.modeling.cache import AttentionCache
+        cache = AttentionCache()
+        k = torch.randn(1, 2, 3, 8)
+        v = torch.randn(1, 2, 3, 8)
+        cache.update(k, v)
+        same = cache.to(device=torch.device("cpu"), dtype=torch.float32)
+        self.assertIs(same, cache)
+
     def test_update_preserves_dtype(self):
         from tepid_h1.modeling.cache import AttentionCache
         cache = AttentionCache()
