@@ -27,8 +27,8 @@ class DeltaBackendValidationConfig:
     def __post_init__(self) -> None:
         if self.backend not in {"eager", "inductor"}:
             raise ValueError("backend must be 'eager' or 'inductor'")
-        if self.device not in {"cpu", "cuda"}:
-            raise ValueError("device must be 'cpu' or 'cuda'")
+        if self.device not in {"cpu", "cuda", "auto"}:
+            raise ValueError("device must be 'cpu', 'cuda', or 'auto'")
         if self.dtype not in {"float32", "bfloat16", "float16"}:
             raise ValueError("dtype must be float32, bfloat16 or float16")
         if self.device == "cpu" and self.dtype != "float32":

@@ -49,8 +49,8 @@ class PairedExperimentConfig:
             raise ValueError("learning_rate must be positive")
         if self.max_gradient_norm <= 0:
             raise ValueError("max_gradient_norm must be positive")
-        if self.device not in {"cpu", "cuda"}:
-            raise ValueError("device must be 'cpu' or 'cuda'")
+        if self.device not in {"cpu", "cuda", "auto"}:
+            raise ValueError("device must be 'cpu', 'cuda', or 'auto'")
         if self.dtype not in {"float32", "bfloat16", "float16"}:
             raise ValueError("dtype must be float32, bfloat16 or float16")
         if self.device == "cpu" and self.dtype != "float32":
@@ -529,10 +529,19 @@ def _ratio_statistics(values: list[float]) -> dict[str, float | int]:
 def _resolve_execution(
     config: PairedExperimentConfig,
 ) -> tuple[torch.device, torch.dtype]:
-    if config.device == "cuda" and not torch.cuda.is_available():
-        raise RuntimeError("CUDA was requested but is not available")
+    # Resolve auto device
+    device_str = config.device
+    if device_str == "auto":
+        if torch.cuda.is_available():
+            device_str = "cuda"
+        elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+            device_str = "mps"
+        else:
+            device_str = "cpu"
+    if device_str == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA is required but is not available")
     if (
-        config.device == "cuda"
+        device_str == "cuda"
         and config.dtype == "bfloat16"
         and not torch.cuda.is_bf16_supported()
     ):
@@ -542,7 +551,7 @@ def _resolve_execution(
         "bfloat16": torch.bfloat16,
         "float16": torch.float16,
     }[config.dtype]
-    return torch.device(config.device), dtype
+    return torch.device(device_str), dtype
 
 
 def _environment_report(device: torch.device, dtype: torch.dtype) -> dict[str, Any]:

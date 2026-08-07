@@ -161,7 +161,7 @@ def build_parser() -> argparse.ArgumentParser:
     comparison.add_argument("--learning-rate", type=float, default=1e-3)
     comparison.add_argument("--max-gradient-norm", type=float, default=1.0)
     comparison.add_argument("--seed", type=int, default=37)
-    comparison.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    comparison.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu")
     comparison.add_argument(
         "--dtype",
         choices=("float32", "bfloat16", "float16"),

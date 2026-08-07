@@ -227,7 +227,7 @@ class TestDeltaBackendValidation(unittest.TestCase):
         """Test that invalid device raises ValueError."""
         from tepid_h1.evaluation.delta_backend import DeltaBackendValidationConfig
 
-        with self.assertRaisesRegex(ValueError, "device must be 'cpu' or 'cuda'"):
+        with self.assertRaisesRegex(ValueError, "device must be 'cpu', 'cuda', or 'auto'"):
             DeltaBackendValidationConfig(device="invalid_device")
 
     def test_delta_validation_invalid_dtype(self):
