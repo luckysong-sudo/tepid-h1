@@ -123,6 +123,9 @@ class AgentRuntime:
                         f"operation failed after {self._max_retries + 1} attempts: {exc!r}"
                     ) from exc
                 time.sleep(self._retry_backoff * (2 ** attempt))
+        # Loop is guaranteed to run at least once (max_retries >= 0),
+        # and each iteration either returns or raises.
+        raise RuntimeError("unreachable")
 
     def _record(self, state: RuntimeState, action: AgentAction, result: object) -> None:
         if self.dependencies.telemetry is not None:

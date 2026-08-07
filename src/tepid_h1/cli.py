@@ -700,6 +700,9 @@ def main() -> int:
         }
         _write_payload(payload, args.report)
         return 0 if report.clean else 7
+    # This line is unreachable because argparse requires a valid command,
+    # but we need an explicit return to satisfy type checkers.
+    raise ValueError(f"unknown command: {args.command!r}")
 
 
 if __name__ == "__main__":
