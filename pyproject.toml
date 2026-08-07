@@ -49,4 +49,6 @@ omit = [
     "src/tepid_h1/evaluation/retrieval.py",
     "src/tepid_h1/experiments.py",
     "src/tepid_h1/training.py",
+    "src/tepid_h1/integrations/local_gpu.py",
+    "src/tepid_h1/integrations/zero_gpu.py",
 ]

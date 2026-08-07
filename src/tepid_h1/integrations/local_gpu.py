@@ -68,7 +68,7 @@ def run_local_gpu_job(
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA is not available on this system")
         cuda_info = torch.cuda.get_device_properties(0)
-        gpu_memory = cuda_info.total_mem / (1024 ** 3)
+        gpu_memory = cuda_info.total_memory / (1024 ** 3)
         bf16_supported = cuda_info.major >= 8  # Ampere or newer
 
     experiment_config = PairedExperimentConfig(
@@ -127,7 +127,7 @@ def get_gpu_info() -> dict[str, Any]:
         info["total_memory_gb"] = 0
         for i in range(info["device_count"]):
             prop = torch.cuda.get_device_properties(i)
-            mem_gb = prop.total_mem / (1024 ** 3)
+            mem_gb = prop.total_memory / (1024 ** 3)
             info["total_memory_gb"] += mem_gb
             info["devices"].append(
                 {
