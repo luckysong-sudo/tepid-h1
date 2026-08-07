@@ -3,9 +3,16 @@
 The paired experiment runner has an explicit execution-device contract. It never silently
 falls back from a requested CUDA device to CPU.
 
-CPU regression:
+## Device options
+
+| Option | Behavior |
+|--------|----------|
+| `cpu` | Forces CPU execution; requires float32 |
+| `cuda` | Requires CUDA availability; fails if unavailable |
+| `auto` | Auto-detects: CUDA → MPS → CPU |
 
 ```bash
+# CPU training (default)
 tepid-h1 compare-smoke \
   --steps 1 \
   --trials 2 \
@@ -13,11 +20,8 @@ tepid-h1 compare-smoke \
   --dtype float32 \
   --corpus configs/paired_corpus.example.jsonl \
   --inventory configs/data_inventory.example.json
-```
 
-CUDA allocation:
-
-```bash
+# CUDA training (requires NVIDIA GPU)
 tepid-h1 compare-smoke \
   --steps 10 \
   --trials 5 \
@@ -26,36 +30,95 @@ tepid-h1 compare-smoke \
   --corpus configs/paired_corpus.example.jsonl \
   --inventory configs/data_inventory.example.json \
   --report artifacts/paired-cuda-bf16.json
+
+# Auto-detect device (recommended for local GPU)
+tepid-h1 compare-smoke \
+  --steps 10 \
+  --trials 5 \
+  --device auto \
+  --dtype bfloat16 \
+  --corpus configs/paired_corpus.example.jsonl \
+  --inventory configs/data_inventory.example.json \
+  --report artifacts/paired-auto-bf16.json
 ```
 
-`--device cuda` fails when CUDA is unavailable. BF16 also fails when the allocated device
-does not advertise BF16 support. CPU experiments currently require FP32; this avoids
-silently comparing materially different operator paths.
+`--device cuda` fails when CUDA is unavailable. `--device auto` will use:
+1. CUDA if available (NVIDIA GPU)
+2. MPS if available (Apple Silicon)
+3. CPU as fallback
+
+BF16 also fails when the allocated device does not advertise BF16 support. CPU experiments
+currently require FP32; this avoids silently comparing materially different operator paths.
+
+## Local GPU support
+
+The project now supports local GPU training via `--device auto` or `--device cuda`. This
+replaces the previous Hugging Face ZeroGPU dependency for local development.
+
+```python
+from tepid_h1.integrations import get_gpu_info, run_local_gpu_job, LocalGPUJobConfig
+
+# Check available GPUs
+gpu_info = get_gpu_info()
+print(f"GPU count: {gpu_info['device_count']}")
+
+# Run local GPU job
+job = LocalGPUJobConfig(steps=10, trials=2, dtype="bfloat16", device="auto")
+report = run_local_gpu_job(job, corpus_path="...", inventory_path="...")
+```
 
 CUDA timing synchronizes the device immediately before and after every measured training
 step. Input batches are transferred before timing. Reports identify the GPU, compute
 capability, CUDA runtime, total device memory and dtype, and include the maximum PyTorch
 allocator memory observed for each model and trial.
 
-On an allocation-based service such as Hugging Face ZeroGPU, the caller must invoke the
-runner from inside the service's GPU allocation boundary. This repository does not attempt
-to acquire a remote GPU by itself. The same command and report schema can therefore run in
-a Space callback, a conventional CUDA runner or a paid training machine without changing
-the comparison protocol.
+## Deployment adapters
 
-The deployable bundle in `integrations/huggingface-zero-gpu/` follows the official Gradio
-and `@spaces.GPU` contract. Copy that directory to the root of a Hugging Face Space, select
-ZeroGPU in its hardware settings, and invoke the UI or generated Gradio API endpoint. The
-bundle pins the Tepid-H1 core revision, bounds public inputs, binds the synthetic corpus to
-its audited digest and returns a downloadable JSON report.
+### Local GPU (default)
+Use `--device auto` for local GPU training. Supports:
+- NVIDIA CUDA GPUs (Tesla, RTX, A100, H100, etc.)
+- Apple MPS (Mac with M-series chips)
+- CPU fallback
 
-Hugging Face currently documents that ZeroGPU does not support runtime `torch.compile`.
-Accordingly, the Space runs the CUDA paired smoke only. `delta-validate --backend inductor`
-requires a conventional CUDA runner until an ahead-of-time compiled candidate is provided.
+### Hugging Face ZeroGPU (legacy)
+The ZeroGPU integration remains available for cloud deployment but is not required for
+local development. See `src/tepid_h1/integrations/zero_gpu.py`.
+
+## Report schema
+
+Reports include device information:
+```json
+{
+  "environment": {
+    "device_type": "cuda",
+    "device_name": "NVIDIA A100-SXM4-40GB",
+    "device_capability": [8, 0],
+    "total_memory_bytes": 42949672960,
+    "cuda_runtime": "12.1",
+    "bf16_supported": true
+  }
+}
+```
+
+## Migration from ZeroGPU
+
+To migrate from Hugging Face ZeroGPU to local GPU:
+
+1. Replace `--device cpu` with `--device auto`
+2. Ensure GPU drivers are installed
+3. Use `--dtype bfloat16` for best performance on modern GPUs
+
+```bash
+# Old (ZeroGPU)
+tepid-h1 compare-smoke --device cpu --dtype float32 ...
+
+# New (Local GPU)
+tepid-h1 compare-smoke --device auto --dtype bfloat16 ...
+```
 
 The current smoke configuration is intentionally tiny. A successful CUDA report proves
 device compatibility and measurement plumbing only; it is not the M1 350M target-hardware
 benchmark.
 
-The first verified ZeroGPU BF16 execution and its explicit limitations are recorded in
+The first verified GPU execution and its explicit limitations are recorded in
 `docs/ZEROGPU_EVIDENCE.md`.

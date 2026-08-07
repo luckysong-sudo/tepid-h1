@@ -19,6 +19,7 @@ from ..experiments import (
 @dataclass(frozen=True)
 class LocalGPUJobConfig:
     """Configuration for local GPU training jobs."""
+
     steps: int = 10
     trials: int = 2
     dtype: str = "bfloat16"
@@ -61,7 +62,7 @@ def run_local_gpu_job(
     """Run a training job on local GPU hardware."""
     device = get_device(job.device)
     device_name = f"{device.type}:{device.index}" if device.index is not None else device.type
-    
+
     # Check device compatibility
     if device.type == "cuda":
         if not torch.cuda.is_available():
@@ -69,7 +70,7 @@ def run_local_gpu_job(
         cuda_info = torch.cuda.get_device_properties(0)
         gpu_memory = cuda_info.total_mem / (1024 ** 3)
         bf16_supported = cuda_info.major >= 8  # Ampere or newer
-    
+
     experiment_config = PairedExperimentConfig(
         steps=job.steps,
         trials=job.trials,
@@ -81,29 +82,35 @@ def run_local_gpu_job(
         device=device_name,
         dtype=job.dtype,
     )
-    
+
     corpus = load_governed_corpus(
         corpus_path,
         inventory_path,
         experiment_config,
         vocab_size=TepidH1Config.smoke().vocab_size,
     )
-    
+
     report = run_paired_smoke(experiment_config, corpus=corpus)
-    report.update({
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "deployment_adapter": {
-            "name": "local_gpu",
-            "schema_version": 1,
-            "device": device_name,
-            "gpu_info": {
-                "name": f"{cuda_info.name}" if device.type == "cuda" else device_name,
-                "memory_gb": round(gpu_memory, 2) if device.type == "cuda" else None,
-                "compute_capability": f"{cuda_info.major}.{cuda_info.minor}" if device.type == "cuda" else None,
-                "bf16_supported": bf16_supported if device.type == "cuda" else None,
-            } if device.type == "cuda" else None,
-        },
-    })
+    report.update(
+        {
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "deployment_adapter": {
+                "name": "local_gpu",
+                "schema_version": 1,
+                "device": device_name,
+                "gpu_info": {
+                    "name": f"{cuda_info.name}" if device.type == "cuda" else device_name,
+                    "memory_gb": round(gpu_memory, 2) if device.type == "cuda" else None,
+                    "compute_capability": f"{cuda_info.major}.{cuda_info.minor}"
+                    if device.type == "cuda"
+                    else None,
+                    "bf16_supported": bf16_supported if device.type == "cuda" else None,
+                }
+                if device.type == "cuda"
+                else None,
+            },
+        }
+    )
     return report
 
 
@@ -114,7 +121,7 @@ def get_gpu_info() -> dict[str, Any]:
         "devices": [],
         "total_memory_gb": 0,
     }
-    
+
     if torch.cuda.is_available():
         info["device_count"] = torch.cuda.device_count()
         info["total_memory_gb"] = 0
@@ -122,12 +129,14 @@ def get_gpu_info() -> dict[str, Any]:
             prop = torch.cuda.get_device_properties(i)
             mem_gb = prop.total_mem / (1024 ** 3)
             info["total_memory_gb"] += mem_gb
-            info["devices"].append({
-                "index": i,
-                "name": prop.name,
-                "memory_gb": round(mem_gb, 2),
-                "compute_capability": f"{prop.major}.{prop.minor}",
-                "bf16_supported": prop.major >= 8,
-            })
-    
+            info["devices"].append(
+                {
+                    "index": i,
+                    "name": prop.name,
+                    "memory_gb": round(mem_gb, 2),
+                    "compute_capability": f"{prop.major}.{prop.minor}",
+                    "bf16_supported": prop.major >= 8,
+                }
+            )
+
     return info
