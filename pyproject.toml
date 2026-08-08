@@ -52,3 +52,11 @@ omit = [
     "src/tepid_h1/integrations/local_gpu.py",
     "src/tepid_h1/integrations/zero_gpu.py",
 ]
+
+[tool.mypy]
+mypy_path = "src"
+explicit_package_bases = true
+ignore_missing_imports = true
+# Only check the source directory to avoid duplicate module errors
+# with editable installs
+files = ["src/tepid_h1"]
