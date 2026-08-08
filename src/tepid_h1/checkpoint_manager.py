@@ -10,9 +10,8 @@ from typing import Any
 
 import torch
 
-from ..config import TepidH1Config
-from ..storage import HuggingFaceStorage, HuggingFaceStorageConfig
-from .training import (
+from tepid_h1.storage import HuggingFaceStorage, HuggingFaceStorageConfig
+from tepid_h1.training import (
     TrainableCausalLM,
     load_checkpoint,
     save_checkpoint,
