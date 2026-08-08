@@ -53,8 +53,6 @@ omit = [
     "src/tepid_h1/integrations/local_gpu.py",
     "src/tepid_h1/integrations/zero_gpu.py",
 ]
-# Exclude unreachable dead code paths from coverage
-skip_covered = false
 [tool.coverage.report]
 exclude_lines = [
     # pragma: no cover - dead code paths (unreachable)
