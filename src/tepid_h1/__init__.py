@@ -51,6 +51,7 @@ from .modeling import (
 )
 from .modeling.cache import AttentionCache
 from .quantization import QuantizationConfig
+from .storage import HuggingFaceStorage, HuggingFaceStorageConfig
 
 __all__ = [
     "AgentRuntime",
@@ -68,6 +69,8 @@ __all__ = [
     "GatedDeltaMemoryReference",
     "GenerateConfig",
     "GlobalSparseAttentionReference",
+    "HuggingFaceStorage",
+    "HuggingFaceStorageConfig",
     "InferenceEngine",
     "LayerSpec",
     "LoRAAdapter",
