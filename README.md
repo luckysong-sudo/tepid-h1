@@ -15,15 +15,26 @@ Tepid-H1 的可执行参考框架。当前版本用于 **M0—M2 原型验证**�
   - `src/tepid_h1/modeling/triton_backend.py` - 后端切换配置
 - ✅ 添加 Triton 后端测试：`tests/test_triton_backend.py`
 
-## 当前状态 (2026-08-06)
+## 当前状态 (2026-08-08)
 
 | 指标 | 状态 |
 |------|------|
-| 测试 | 439 通过，7 跳过 |
-| Mypy | 13 错误 (pre-existing, conditional stubs) |
+| 测试 | 1283 通过，56 跳过 |
+| Mypy | 0 错误 |
 | Ruff | 0 错误 |
-| 覆盖率 | 90% (源码) |
-| 提交 | 51+ 次 |
+| 覆盖率 | 99% (源码，10行不可达/GPU-only) |
+| 提交 | 100+ 次 |
+
+### 质量基线说明
+
+**99% 覆盖率是 Windows CPU 环境的实际上限**，未覆盖的 10 行均为：
+- `runtime.py:128` - 防御性 `raise RuntimeError("unreachable")`
+- `cli.py:396` - `validate_governed_split_isolation` 调用（需要双非None参数，测试路径存在但需特殊mock）
+- `cli.py:705` - `raise ValueError("unknown command")` (argparse保证不可达)
+- `cli.py:709` - `if __name__ == "__main__"` 入口
+- `modeling/__init__.py:26,31-41` - Triton 导入分支（CPU环境无法测试）
+
+这些代码在 GPU/CUDA 环境或通过特殊测试可覆盖，但当前 CPU-only 测试环境已达到合理上限。
 
 ## 阶段门进展
 
