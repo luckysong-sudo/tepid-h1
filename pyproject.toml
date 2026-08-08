@@ -46,6 +46,7 @@ markers = [
 [tool.coverage.run]
 omit = [
     "src/tepid_h1/modeling/triton_*.py",
+    "src/tepid_h1/modeling/__init__.py",
     "src/tepid_h1/evaluation/retrieval.py",
     "src/tepid_h1/experiments.py",
     "src/tepid_h1/training.py",
