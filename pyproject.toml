@@ -53,6 +53,15 @@ omit = [
     "src/tepid_h1/integrations/local_gpu.py",
     "src/tepid_h1/integrations/zero_gpu.py",
 ]
+# Exclude unreachable dead code paths from coverage
+skip_covered = false
+[tool.coverage.report]
+exclude_lines = [
+    # pragma: no cover - dead code paths (unreachable)
+    'raise RuntimeError\("unreachable"\)',
+    'raise ValueError\(f"unknown command:',
+    'if __name__ == "__main__":',
+]
 
 [tool.mypy]
 mypy_path = "src"
