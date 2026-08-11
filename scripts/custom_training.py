@@ -116,7 +116,7 @@ def main():
             break
         
         print(f"\n=== {phase['name']} ===")
-        print(f"Steps: {current_steps} → {current_step + phase['steps']}")
+        print(f"Steps: {current_step} → {current_step + phase['steps']}")
         print(f"Base LR: {phase['base_lr']}, Min LR Ratio: {phase['min_lr_ratio']}, Restart: {phase['restart_period']}")
         
         result = run_custom_training(
