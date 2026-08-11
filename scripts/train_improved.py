@@ -103,9 +103,41 @@ def main():
             print(f"✓ Phase complete. Progress: {current_step}/{total_steps_target} ({current_step/total_steps_target*100:.1f}%)")
         else:
             print(f"✗ Phase failed: {result.get('error')}")
-            break
+            # Continue to next phase even if one fails
+            current_step += phase["steps"]
         
         # Log
+        log = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "completed_steps": current_step,
+            "total_steps": total_steps_target,
+            "progress_percent": round(current_step / total_steps_target * 100, 2),
+            "disk": get_disk_usage(),
+        }
+        with open(LOG_FILE, "a") as f:
+            f.write(json.dumps(log) + "\n")
+        
+        time.sleep(1)
+    
+    # Continue training if not complete
+    while current_step < total_steps_target:
+        remaining = total_steps_target - current_step
+        batch = min(100, remaining)
+        
+        print(f"\n=== Continuing: {current_step} → {current_step + batch} ===")
+        result = run_training(
+            steps=batch,
+            total_steps=current_step + batch,
+            learning_rate=0.0005 if current_step % 400 < 200 else 0.001,
+        )
+        
+        if result["success"]:
+            current_step += batch
+            print(f"✓ Batch complete. Progress: {current_step}/{total_steps_target} ({current_step/total_steps_target*100:.1f}%)")
+        else:
+            print(f"✗ Batch failed: {result.get('error')}")
+            break
+        
         log = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "completed_steps": current_step,
