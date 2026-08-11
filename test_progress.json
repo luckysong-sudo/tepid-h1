@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "config": {
+    "vocab_size": 128,
+    "hidden_size": 32,
+    "num_layers": 8,
+    "num_query_heads": 4,
+    "num_kv_heads": 2,
+    "head_dim": 8,
+    "local_window": 16,
+    "dense_intermediate_size": 64,
+    "moe_num_experts": 4,
+    "moe_top_k": 2,
+    "moe_expert_intermediate_size": 32,
+    "moe_shared_intermediate_size": 64,
+    "max_position_embeddings": 64,
+    "rms_norm_eps": 1e-06,
+    "dropout": 0.0,
+    "tie_word_embeddings": true,
+    "initializer_range": 0.02,
+    "global_reference_max_tokens": 64,
+    "rotary_theta": 10000.0
+  },
+  "training_contract": {
+    "schema_version": 1,
+    "batch_size": 1,
+    "sequence_length": 8,
+    "seed": 17,
+    "optimizer": {
+      "name": "AdamW",
+      "learning_rate": 0.001,
+      "weight_decay": 0.1,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "epsilon": 1e-08,
+      "max_gradient_norm": 1.0
+    },
+    "scheduler": {
+      "name": "warmup_cosine",
+      "warmup_steps": 2,
+      "total_steps": 10,
+      "min_lr_ratio": 0.1
+    },
+    "data": {
+      "kind": "deterministic_random_tokens"
+    }
+  },
+  "data": {
+    "kind": "deterministic_random_tokens",
+    "start_step": 0,
+    "end_step": 10,
+    "batch_sha256": null,
+    "records": null,
+    "domains": null
+  },
+  "starting_step": 0,
+  "final_step": 10,
+  "metrics": [
+    {
+      "loss": 4.886900424957275,
+      "gradient_norm": 3.1336143016815186,
+      "trained_tokens": 7,
+      "learning_rate": 0.0005
+    },
+    {
+      "loss": 4.961383819580078,
+      "gradient_norm": 2.9915199279785156,
+      "trained_tokens": 7,
+      "learning_rate": 0.001
+    },
+    {
+      "loss": 4.893680572509766,
+      "gradient_norm": 3.0371522903442383,
+      "trained_tokens": 7,
+      "learning_rate": 0.001
+    },
+    {
+      "loss": 4.93460750579834,
+      "gradient_norm": 3.1704940795898438,
+      "trained_tokens": 7,
+      "learning_rate": 0.0009554359905560886
+    },
+    {
+      "loss": 4.880785942077637,
+      "gradient_norm": 3.195296049118042,
+      "trained_tokens": 7,
+      "learning_rate": 0.0008305704108364302
+    },
+    {
+      "loss": 4.877845287322998,
+      "gradient_norm": 2.881711721420288,
+      "trained_tokens": 7,
+      "learning_rate": 0.0006501344202803415
+    },
+    {
+      "loss": 4.813034534454346,
+      "gradient_norm": 2.9675683975219727,
+      "trained_tokens": 7,
+      "learning_rate": 0.0004498655797196586
+    },
+    {
+      "loss": 4.836048603057861,
+      "gradient_norm": 2.9301183223724365,
+      "trained_tokens": 7,
+      "learning_rate": 0.00026942958916356994
+    },
+    {
+      "loss": 4.822873115539551,
+      "gradient_norm": 2.899064064025879,
+      "trained_tokens": 7,
+      "learning_rate": 0.00014456400944391147
+    },
+    {
+      "loss": 4.841485023498535,
+      "gradient_norm": 3.0753092765808105,
+      "trained_tokens": 7,
+      "learning_rate": 0.0001
+    }
+  ],
+  "validation": null,
+  "scheduler_state": {
+    "schema_version": 1,
+    "warmup_steps": 2,
+    "total_steps": 10,
+    "min_lr_ratio": 0.1,
+    "completed_steps": 10,
+    "base_lrs": [
+      0.001
+    ]
+  },
+  "checkpoint": null
+}
