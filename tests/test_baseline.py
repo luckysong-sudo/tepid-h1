@@ -41,6 +41,18 @@ class BaselineEstimateTests(unittest.TestCase):
 
 @unittest.skipIf(torch is None, "PyTorch is not installed")
 class BaselineModelTests(unittest.TestCase):
+    def test_m1_baseline_meta_parameters_match_static_estimate(self):
+        from tepid_h1.modeling import TransformerBaselineCausalLM
+
+        config = TransformerBaselineConfig.active_parameter_matched(TepidH1Config.m1_350m())
+        with torch.device("meta"):
+            model = TransformerBaselineCausalLM(config)
+
+        self.assertEqual(
+            sum(parameter.numel() for parameter in model.parameters()),
+            baseline_parameter_estimate(config)["physical_parameters"],
+        )
+
     def test_baseline_forward_and_loss_are_finite(self):
         from tepid_h1.modeling import TransformerBaselineCausalLM
         from tepid_h1.training import causal_lm_train_step

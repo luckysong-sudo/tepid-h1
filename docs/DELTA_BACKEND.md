@@ -25,21 +25,27 @@ tepid-h1 delta-validate \
 Target CUDA candidate:
 
 ```bash
+tepid-h1 delta-kernel-status --report artifacts/delta-kernel-status.json
+
 tepid-h1 delta-validate \
-  --backend inductor \
+  --candidate fla-gdn2 \
+  --backend eager \
+  --model-variant 350m \
   --device cuda \
   --dtype bfloat16 \
-  --sequence-length 64 \
+  --sequence-length 512 \
   --iterations 20 \
   --target-device-label "declared-target-device" \
-  --report artifacts/delta-cuda-inductor.json
+  --report artifacts/delta-cuda-gdn2.json
 ```
 
 The report separates `numerical_passed` from `optimization_qualified`. The latter becomes
-true only when all numerical comparisons pass, the candidate uses Inductor on CUDA, a
-target-device label is explicitly declared, and measured candidate throughput exceeds the
-reference. CPU or eager runs can validate the compiler boundary but cannot claim an
-optimized backend.
+true only when all numerical comparisons pass at the frozen 350M width and training sequence,
+the candidate uses an optimized path on CUDA, a target-device label is explicitly declared, and
+measured candidate throughput exceeds the reference. CPU and short-sequence runs can validate only
+part of the boundary and cannot claim an optimized backend.
+
+The current M1 evidence and backend decision are recorded in `docs/M1_DELTA_KERNEL_REPORT.md`.
 
 The current candidate compiles `GatedDeltaMemoryEager`, while
 `GatedDeltaMemoryReference` remains the independent oracle. The eager candidate preserves
@@ -47,6 +53,12 @@ the same state-dict and recurrent-state layouts, uses batched matrix reads, and 
 erase and write into one algebraically equivalent rank-one update. It is a portable
 optimization and an intermediate target for future Triton or custom CUDA work, not a
 claim that the Python recurrence is already a production kernel.
+
+`GatedDeltaMemoryFLA` is the selected production candidate, backed by the pinned
+`fla-core[cuda]==0.5.2` GDN-2 chunk kernel. Its recurrence exactly matches Tepid-H1's independent
+channel-wise erase/write rule. `GatedDeltaMemoryFP32StateReference` provides the corresponding
+oracle under FLA's FP32 recurrent-state contract. Use `delta-kernel-status` before launching the
+target test; an unavailable FLA path never falls back to eager.
 
 ## 2026-07-29 CPU qualification signal
 

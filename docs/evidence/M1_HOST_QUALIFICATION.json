@@ -1,0 +1,803 @@
+{
+  "schema_version": 1,
+  "stage": "M1_350m_host_qualification",
+  "generated_at": "2026-08-16T06:06:25.126928+00:00",
+  "config": {
+    "world_size": 2,
+    "sequence_length": 7,
+    "timeout_seconds": 300,
+    "include_delta_inductor": false,
+    "keep_artifacts": false
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.17.0-1018-oracle-aarch64-with-glibc2.39",
+    "torch": "2.7.1+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cpu_count": 4
+  },
+  "production_delta_candidate": {
+    "package": "fla-core",
+    "required_version": "0.5.2",
+    "installed_version": null,
+    "version_matches": false,
+    "fla_import_available": false,
+    "triton_import_available": false,
+    "gdn2_import_available": false,
+    "cuda_available": false,
+    "cuda_runtime": null,
+    "eligible": false,
+    "reasons": [
+      "fla-core is not installed",
+      "the fla package is not importable",
+      "Triton is not importable",
+      "CUDA is not available"
+    ]
+  },
+  "static_validation": {
+    "sizing": {
+      "schema_version": 1,
+      "stage": "M1_350m_prototype",
+      "status": "static_configuration_only",
+      "config": {
+        "vocab_size": 81920,
+        "hidden_size": 1024,
+        "num_layers": 16,
+        "num_query_heads": 16,
+        "num_kv_heads": 4,
+        "head_dim": 64,
+        "local_window": 2048,
+        "dense_intermediate_size": 2368,
+        "moe_num_experts": 4,
+        "moe_top_k": 2,
+        "moe_expert_intermediate_size": 1184,
+        "moe_shared_intermediate_size": 2368,
+        "max_position_embeddings": 32768,
+        "rms_norm_eps": 1e-06,
+        "dropout": 0.0,
+        "tie_word_embeddings": true,
+        "initializer_range": 0.02,
+        "global_reference_max_tokens": 2048,
+        "rotary_theta": 10000.0
+      },
+      "module_counts": {
+        "delta": 10,
+        "local_attention": 4,
+        "global_sparse_attention": 2,
+        "dense": 12,
+        "moe": 4
+      },
+      "parameters": {
+        "common_parameters": 83919904,
+        "sequence_parameters": 89128960,
+        "channel_active_parameters": 145506304,
+        "channel_physical_parameters": 174604288,
+        "active_parameters": 318555168,
+        "physical_parameters": 347653152,
+        "target_physical_parameters": 350000000,
+        "physical_parameter_gap": -2346848,
+        "physical_parameter_gap_percent": -0.670528
+      },
+      "training_state": {
+        "physical_parameters": 347653152,
+        "parameter_storage_bytes": 695306304,
+        "gradient_storage_bytes": 695306304,
+        "optimizer_storage_bytes": 2781225216,
+        "master_weight_storage_bytes": 1390612608,
+        "unsharded_model_state_bytes": 5562450432,
+        "fully_sharded_model_state_bytes_per_rank": 2781225216,
+        "checkpoint_payload_lower_bound_bytes": 3476531520,
+        "world_size": 2
+      },
+      "training_compute": {
+        "active_parameters": 318555168,
+        "tokens": 10000000000,
+        "training_flops_proxy": 19113310080000000000,
+        "basis": "6 * active_parameters * tokens",
+        "limitation": "excludes attention, routing, recomputation, padding and communication overhead"
+      },
+      "gates": {
+        "configuration_defined": true,
+        "physical_parameter_target_within_5_percent": true,
+        "model_instantiated": false,
+        "single_gpu_smoke_passed": false,
+        "distributed_smoke_passed": false,
+        "target_hardware_benchmark_passed": false
+      },
+      "limitations": [
+        "The estimate does not include activation memory or allocator fragmentation.",
+        "The compute estimate is a planning proxy, not a measured hardware result.",
+        "The global sparse attention slot is still a short-context reference backend."
+      ]
+    },
+    "models": {
+      "hybrid": {
+        "device": "meta",
+        "actual_parameters": 347653152,
+        "expected_parameters": 347653152,
+        "matched": true
+      },
+      "dense-baseline": {
+        "device": "meta",
+        "actual_parameters": 318538784,
+        "expected_parameters": 318538784,
+        "matched": true
+      }
+    },
+    "passed": true
+  },
+  "delta_backends": {
+    "eager": {
+      "passed": true,
+      "report": {
+        "schema_version": 1,
+        "experiment": "delta_backend_qualification",
+        "config": {
+          "candidate": "eager",
+          "backend": "eager",
+          "model_variant": "350m",
+          "device": "cpu",
+          "dtype": "float32",
+          "batch_size": 1,
+          "sequence_length": 2,
+          "iterations": 1,
+          "seed": 71,
+          "target_device_label": null,
+          "verify_gradients": true
+        },
+        "implementations": {
+          "reference": "GatedDeltaMemoryReference",
+          "candidate": "GatedDeltaMemoryEager"
+        },
+        "environment": {
+          "python": "3.12.3",
+          "torch": "2.7.1+cpu",
+          "device_type": "cpu",
+          "dtype": "float32",
+          "cuda_available": false
+        },
+        "tolerance": {
+          "rtol": 0.0001,
+          "atol": 1e-05
+        },
+        "comparisons": {
+          "forward_output": {
+            "passed": true,
+            "max_absolute_error": 2.980232238769531e-07,
+            "max_relative_error": 0.0003663339011836797
+          },
+          "final_state": {
+            "passed": true,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 0.0007450580596923828
+          },
+          "input_gradient": {
+            "passed": true,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0
+          },
+          "initial_state_gradient": {
+            "passed": true,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0
+          },
+          "parameter_gradients": {
+            "passed": true,
+            "parameters": {
+              "in_proj.weight": {
+                "passed": true,
+                "max_absolute_error": 1.280568540096283e-09,
+                "max_relative_error": 9.840732673183084e-05
+              },
+              "out_proj.weight": {
+                "passed": true,
+                "max_absolute_error": 4.656612873077393e-10,
+                "max_relative_error": 2.7148416847921908e-05
+              }
+            }
+          },
+          "chunked_recurrence": {
+            "passed": true,
+            "output": {
+              "passed": true,
+              "max_absolute_error": 7.152557373046875e-07,
+              "max_relative_error": 0.0030222546774894
+            },
+            "final_state": {
+              "passed": true,
+              "max_absolute_error": 5.960464477539062e-07,
+              "max_relative_error": 0.007450580596923828
+            },
+            "split_index": 1
+          }
+        },
+        "numerical_passed": true,
+        "timing": {
+          "iterations": 1,
+          "tokens": 2,
+          "reference_elapsed_seconds": 0.012955532874912024,
+          "candidate_elapsed_seconds": 0.018991118296980858,
+          "reference_tokens_per_second": 154.37419821402608,
+          "candidate_tokens_per_second": 105.31238701819645,
+          "candidate_over_reference_speedup": 0.6821890460748512
+        },
+        "compilation": {
+          "lazy_first_call_seconds": 0.18502212082967162,
+          "includes_candidate_execution": true
+        },
+        "qualification": {
+          "m1_width_evidence": true,
+          "m1_training_sequence_evidence": false,
+          "m1_shape_evidence": false,
+          "target_hardware_evidence": false,
+          "optimization_qualified": false,
+          "reason": "target CUDA device with the optimized eager path was not declared"
+        },
+        "interpretation": "An optimized backend is qualified only after M1-shape numerical parity and positive speedup on a declared CUDA target device. The FLA candidate never falls back to the Python recurrence."
+      }
+    }
+  },
+  "architectures": {
+    "hybrid": {
+      "passed": true,
+      "launches": 3,
+      "distributed": {
+        "world_size": 2,
+        "strategy": "ddp",
+        "backend": "gloo",
+        "dtype": "float32",
+        "delta_backend": "eager"
+      },
+      "archive_restore": {
+        "checkpoint_group": "step-00000001",
+        "content_sha256": "13b76bb6c40fbb24dbbe5cb9227c3b390bdc69741786fe2aded4d71d1b9939aa",
+        "object_count": 9,
+        "total_bytes": 2231752,
+        "training_restore_probe_passed": true,
+        "independent_probe_passed": true,
+        "restore_passed": true,
+        "passed": true
+      },
+      "preemption": {
+        "status": "preempted_runtime_smoke",
+        "requested": true,
+        "trigger": "request_file",
+        "checkpoint_published": true,
+        "resume_required": true,
+        "passed": true
+      },
+      "automatic_recovery": {
+        "abandoned_partials": {
+          "cleanup_contract": "storage_lifecycle_ttl_and_watermarks",
+          "moved_directories": [],
+          "moved_directory_count": 0,
+          "newly_registered_file_count": 0,
+          "quarantined_rejected_directory_count": 0,
+          "tracked_bytes": 0,
+          "tracked_file_count": 0
+        },
+        "candidate_count": 1,
+        "checkpoint": "/tmp/tepid-m1-host-xw2uc8cc/hybrid/supervised-run/checkpoints/step-00000001",
+        "checkpoint_step": 1,
+        "mode": "auto_resume",
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "rollback_steps": 0,
+        "schema_version": 1,
+        "initial_abandoned_partials": {
+          "cleanup_contract": "storage_lifecycle_ttl_and_watermarks",
+          "moved_directories": [
+            "step-00000001-attempt-0000"
+          ],
+          "moved_directory_count": 1,
+          "newly_registered_file_count": 1,
+          "quarantined_rejected_directory_count": 0,
+          "tracked_bytes": 29,
+          "tracked_file_count": 1
+        },
+        "partial_cleanup_passed": true,
+        "passed": true
+      },
+      "restart_supervisor": {
+        "status": "completed",
+        "attempt_count": 2,
+        "preemption_restarts_performed": 1,
+        "safety": {
+          "atomic_supervisor_heartbeat": true,
+          "bounded_preemption_restarts": true,
+          "fresh_report_required_per_attempt": true,
+          "non_preemption_failure_stops": true,
+          "restart_only_after_published_checkpoint": true
+        },
+        "attempt_decisions": [
+          "restart_verified_preemption",
+          "complete"
+        ],
+        "passed": true
+      },
+      "exact_recovery": {
+        "schema_version": 1,
+        "fields": [
+          "step",
+          "loss",
+          "gradient_norm",
+          "trained_tokens",
+          "learning_rate"
+        ],
+        "split_step_count": 2,
+        "control_step_count": 2,
+        "length_matches": true,
+        "comparisons": [
+          {
+            "index": 0,
+            "step": 1,
+            "passed": true,
+            "fields": {
+              "step": {
+                "split": 1,
+                "control": 1,
+                "exact_match": true
+              },
+              "loss": {
+                "split": 4.852631092071533,
+                "control": 4.852631092071533,
+                "exact_match": true
+              },
+              "gradient_norm": {
+                "split": 2.1864817142486572,
+                "control": 2.1864817142486572,
+                "exact_match": true
+              },
+              "trained_tokens": {
+                "split": 14,
+                "control": 14,
+                "exact_match": true
+              },
+              "learning_rate": {
+                "split": 2.9999999999999997e-05,
+                "control": 2.9999999999999997e-05,
+                "exact_match": true
+              }
+            }
+          },
+          {
+            "index": 1,
+            "step": 2,
+            "passed": true,
+            "fields": {
+              "step": {
+                "split": 2,
+                "control": 2,
+                "exact_match": true
+              },
+              "loss": {
+                "split": 4.953541040420532,
+                "control": 4.953541040420532,
+                "exact_match": true
+              },
+              "gradient_norm": {
+                "split": 2.1081273555755615,
+                "control": 2.1081273555755615,
+                "exact_match": true
+              },
+              "trained_tokens": {
+                "split": 14,
+                "control": 14,
+                "exact_match": true
+              },
+              "learning_rate": {
+                "split": 2.9999999999999997e-05,
+                "control": 2.9999999999999997e-05,
+                "exact_match": true
+              }
+            }
+          }
+        ],
+        "passed": true
+      },
+      "runtime_telemetry": {
+        "reports": {
+          "interrupted": {
+            "passed": true,
+            "checks": {
+              "rank_count": true,
+              "world_size": true,
+              "cpu_rank_count": true,
+              "not_target_hardware": true,
+              "hardware_signature": true,
+              "step_count": true,
+              "checkpoint_count": true,
+              "checkpoint_admission_count": true,
+              "checkpoint_admission_records": true,
+              "archive_count": true,
+              "storage_cleanup_count": true,
+              "effective_throughput": true,
+              "runtime_elapsed": true,
+              "cpu_peak_memory": true,
+              "mfu_unavailable": true
+            },
+            "hardware_signature_sha256": "08d0a6d522917eb4739a3e9050263fe09bbe61caed6ba2ac852034b9d59e4927",
+            "effective_tokens_per_second": 5.054809888593367,
+            "runtime_elapsed_seconds": 2.769639275968075,
+            "checkpoint_count": 1,
+            "checkpoint_admission_count": 1,
+            "checkpoint_admission": {
+              "passed": true,
+              "record_count": 1,
+              "required_free_bytes_min": 10414299983,
+              "required_free_bytes_max": 10414299983,
+              "reservation_sources": [
+                "conservative_model_estimate"
+              ]
+            },
+            "archive_count": 1,
+            "storage_cleanup_count": 1
+          },
+          "resumed": {
+            "passed": true,
+            "checks": {
+              "rank_count": true,
+              "world_size": true,
+              "cpu_rank_count": true,
+              "not_target_hardware": true,
+              "hardware_signature": true,
+              "step_count": true,
+              "checkpoint_count": true,
+              "checkpoint_admission_count": true,
+              "checkpoint_admission_records": true,
+              "archive_count": true,
+              "storage_cleanup_count": true,
+              "effective_throughput": true,
+              "runtime_elapsed": true,
+              "cpu_peak_memory": true,
+              "mfu_unavailable": true
+            },
+            "hardware_signature_sha256": "08d0a6d522917eb4739a3e9050263fe09bbe61caed6ba2ac852034b9d59e4927",
+            "effective_tokens_per_second": 4.489748614823865,
+            "runtime_elapsed_seconds": 3.118214671034366,
+            "checkpoint_count": 1,
+            "checkpoint_admission_count": 1,
+            "checkpoint_admission": {
+              "passed": true,
+              "record_count": 1,
+              "required_free_bytes_min": 10414299983,
+              "required_free_bytes_max": 10414299983,
+              "reservation_sources": [
+                "conservative_model_estimate"
+              ]
+            },
+            "archive_count": 1,
+            "storage_cleanup_count": 1
+          },
+          "control": {
+            "passed": true,
+            "checks": {
+              "rank_count": true,
+              "world_size": true,
+              "cpu_rank_count": true,
+              "not_target_hardware": true,
+              "hardware_signature": true,
+              "step_count": true,
+              "checkpoint_count": true,
+              "checkpoint_admission_count": true,
+              "checkpoint_admission_records": true,
+              "archive_count": true,
+              "storage_cleanup_count": true,
+              "effective_throughput": true,
+              "runtime_elapsed": true,
+              "cpu_peak_memory": true,
+              "mfu_unavailable": true
+            },
+            "hardware_signature_sha256": "08d0a6d522917eb4739a3e9050263fe09bbe61caed6ba2ac852034b9d59e4927",
+            "effective_tokens_per_second": 15.477816983761112,
+            "runtime_elapsed_seconds": 1.8090406437404454,
+            "checkpoint_count": 2,
+            "checkpoint_admission_count": 2,
+            "checkpoint_admission": {
+              "passed": true,
+              "record_count": 2,
+              "required_free_bytes_min": 10414299983,
+              "required_free_bytes_max": 10414299983,
+              "reservation_sources": [
+                "conservative_model_estimate"
+              ]
+            },
+            "archive_count": 0,
+            "storage_cleanup_count": 2
+          }
+        },
+        "hardware_signatures_match": true,
+        "passed": true
+      }
+    },
+    "dense-baseline": {
+      "passed": true,
+      "launches": 3,
+      "distributed": {
+        "world_size": 2,
+        "strategy": "ddp",
+        "backend": "gloo",
+        "dtype": "float32",
+        "delta_backend": "eager"
+      },
+      "archive_restore": {
+        "checkpoint_group": "step-00000001",
+        "content_sha256": "257fe70088a119d1cf9ab549886b0f8a4b5faa80a71b4977d9c1a32ce4dee614",
+        "object_count": 9,
+        "total_bytes": 2020105,
+        "training_restore_probe_passed": true,
+        "independent_probe_passed": true,
+        "restore_passed": true,
+        "passed": true
+      },
+      "preemption": {
+        "status": "preempted_runtime_smoke",
+        "requested": true,
+        "trigger": "request_file",
+        "checkpoint_published": true,
+        "resume_required": true,
+        "passed": true
+      },
+      "automatic_recovery": {
+        "abandoned_partials": {
+          "cleanup_contract": "storage_lifecycle_ttl_and_watermarks",
+          "moved_directories": [],
+          "moved_directory_count": 0,
+          "newly_registered_file_count": 0,
+          "quarantined_rejected_directory_count": 0,
+          "tracked_bytes": 0,
+          "tracked_file_count": 0
+        },
+        "candidate_count": 1,
+        "checkpoint": "/tmp/tepid-m1-host-xw2uc8cc/dense-baseline/supervised-run/checkpoints/step-00000001",
+        "checkpoint_step": 1,
+        "mode": "auto_resume",
+        "rejected_candidate_count": 0,
+        "rejected_candidates": [],
+        "rollback_steps": 0,
+        "schema_version": 1,
+        "initial_abandoned_partials": {
+          "cleanup_contract": "storage_lifecycle_ttl_and_watermarks",
+          "moved_directories": [
+            "step-00000001-attempt-0000"
+          ],
+          "moved_directory_count": 1,
+          "newly_registered_file_count": 1,
+          "quarantined_rejected_directory_count": 0,
+          "tracked_bytes": 29,
+          "tracked_file_count": 1
+        },
+        "partial_cleanup_passed": true,
+        "passed": true
+      },
+      "restart_supervisor": {
+        "status": "completed",
+        "attempt_count": 2,
+        "preemption_restarts_performed": 1,
+        "safety": {
+          "atomic_supervisor_heartbeat": true,
+          "bounded_preemption_restarts": true,
+          "fresh_report_required_per_attempt": true,
+          "non_preemption_failure_stops": true,
+          "restart_only_after_published_checkpoint": true
+        },
+        "attempt_decisions": [
+          "restart_verified_preemption",
+          "complete"
+        ],
+        "passed": true
+      },
+      "exact_recovery": {
+        "schema_version": 1,
+        "fields": [
+          "step",
+          "loss",
+          "gradient_norm",
+          "trained_tokens",
+          "learning_rate"
+        ],
+        "split_step_count": 2,
+        "control_step_count": 2,
+        "length_matches": true,
+        "comparisons": [
+          {
+            "index": 0,
+            "step": 1,
+            "passed": true,
+            "fields": {
+              "step": {
+                "split": 1,
+                "control": 1,
+                "exact_match": true
+              },
+              "loss": {
+                "split": 4.8498780727386475,
+                "control": 4.8498780727386475,
+                "exact_match": true
+              },
+              "gradient_norm": {
+                "split": 2.2256648540496826,
+                "control": 2.2256648540496826,
+                "exact_match": true
+              },
+              "trained_tokens": {
+                "split": 14,
+                "control": 14,
+                "exact_match": true
+              },
+              "learning_rate": {
+                "split": 2.9999999999999997e-05,
+                "control": 2.9999999999999997e-05,
+                "exact_match": true
+              }
+            }
+          },
+          {
+            "index": 1,
+            "step": 2,
+            "passed": true,
+            "fields": {
+              "step": {
+                "split": 2,
+                "control": 2,
+                "exact_match": true
+              },
+              "loss": {
+                "split": 4.85233736038208,
+                "control": 4.85233736038208,
+                "exact_match": true
+              },
+              "gradient_norm": {
+                "split": 2.1640076637268066,
+                "control": 2.1640076637268066,
+                "exact_match": true
+              },
+              "trained_tokens": {
+                "split": 14,
+                "control": 14,
+                "exact_match": true
+              },
+              "learning_rate": {
+                "split": 2.9999999999999997e-05,
+                "control": 2.9999999999999997e-05,
+                "exact_match": true
+              }
+            }
+          }
+        ],
+        "passed": true
+      },
+      "runtime_telemetry": {
+        "reports": {
+          "interrupted": {
+            "passed": true,
+            "checks": {
+              "rank_count": true,
+              "world_size": true,
+              "cpu_rank_count": true,
+              "not_target_hardware": true,
+              "hardware_signature": true,
+              "step_count": true,
+              "checkpoint_count": true,
+              "checkpoint_admission_count": true,
+              "checkpoint_admission_records": true,
+              "archive_count": true,
+              "storage_cleanup_count": true,
+              "effective_throughput": true,
+              "runtime_elapsed": true,
+              "cpu_peak_memory": true,
+              "mfu_unavailable": true
+            },
+            "hardware_signature_sha256": "08d0a6d522917eb4739a3e9050263fe09bbe61caed6ba2ac852034b9d59e4927",
+            "effective_tokens_per_second": 5.128570267325415,
+            "runtime_elapsed_seconds": 2.7298056320287287,
+            "checkpoint_count": 1,
+            "checkpoint_admission_count": 1,
+            "checkpoint_admission": {
+              "passed": true,
+              "record_count": 1,
+              "required_free_bytes_min": 10414083714,
+              "required_free_bytes_max": 10414083714,
+              "reservation_sources": [
+                "conservative_model_estimate"
+              ]
+            },
+            "archive_count": 1,
+            "storage_cleanup_count": 1
+          },
+          "resumed": {
+            "passed": true,
+            "checks": {
+              "rank_count": true,
+              "world_size": true,
+              "cpu_rank_count": true,
+              "not_target_hardware": true,
+              "hardware_signature": true,
+              "step_count": true,
+              "checkpoint_count": true,
+              "checkpoint_admission_count": true,
+              "checkpoint_admission_records": true,
+              "archive_count": true,
+              "storage_cleanup_count": true,
+              "effective_throughput": true,
+              "runtime_elapsed": true,
+              "cpu_peak_memory": true,
+              "mfu_unavailable": true
+            },
+            "hardware_signature_sha256": "08d0a6d522917eb4739a3e9050263fe09bbe61caed6ba2ac852034b9d59e4927",
+            "effective_tokens_per_second": 4.510748307537732,
+            "runtime_elapsed_seconds": 3.103697889018804,
+            "checkpoint_count": 1,
+            "checkpoint_admission_count": 1,
+            "checkpoint_admission": {
+              "passed": true,
+              "record_count": 1,
+              "required_free_bytes_min": 10414083714,
+              "required_free_bytes_max": 10414083714,
+              "reservation_sources": [
+                "conservative_model_estimate"
+              ]
+            },
+            "archive_count": 1,
+            "storage_cleanup_count": 1
+          },
+          "control": {
+            "passed": true,
+            "checks": {
+              "rank_count": true,
+              "world_size": true,
+              "cpu_rank_count": true,
+              "not_target_hardware": true,
+              "hardware_signature": true,
+              "step_count": true,
+              "checkpoint_count": true,
+              "checkpoint_admission_count": true,
+              "checkpoint_admission_records": true,
+              "archive_count": true,
+              "storage_cleanup_count": true,
+              "effective_throughput": true,
+              "runtime_elapsed": true,
+              "cpu_peak_memory": true,
+              "mfu_unavailable": true
+            },
+            "hardware_signature_sha256": "08d0a6d522917eb4739a3e9050263fe09bbe61caed6ba2ac852034b9d59e4927",
+            "effective_tokens_per_second": 15.629381713079965,
+            "runtime_elapsed_seconds": 1.7914976109750569,
+            "checkpoint_count": 2,
+            "checkpoint_admission_count": 2,
+            "checkpoint_admission": {
+              "passed": true,
+              "record_count": 2,
+              "required_free_bytes_min": 10414083714,
+              "required_free_bytes_max": 10414083714,
+              "reservation_sources": [
+                "conservative_model_estimate"
+              ]
+            },
+            "archive_count": 0,
+            "storage_cleanup_count": 2
+          }
+        },
+        "hardware_signatures_match": true,
+        "passed": true
+      }
+    }
+  },
+  "errors": [],
+  "storage": {
+    "workspace_retained": false,
+    "workspace": null,
+    "cleanup_attempted": true,
+    "cleanup_passed": true,
+    "cleanup_error": null
+  },
+  "passed": true,
+  "status": "passed",
+  "elapsed_seconds": 48.05482004163787,
+  "limitations": [
+    "This is CPU DDP/Gloo control-plane evidence, not target CUDA/FSDP qualification.",
+    "M1-width models are instantiated on the meta device; bounded training uses smoke shapes.",
+    "Delta sequence length 512 and a target CUDA kernel remain open gates."
+  ]
+}

@@ -7,6 +7,11 @@ import torch
 from torch import Tensor, nn
 
 from tepid_h1.config import TepidH1Config
+from tepid_h1.sizing import (
+    attention_parameter_count,
+    common_parameter_count,
+    hybrid_parameter_estimate,
+)
 
 from .layers import AttentionState, GQAAttentionNative, RMSNorm, SwiGLU
 from .model import TepidH1Output, _causal_lm_loss
@@ -31,36 +36,6 @@ class TransformerBaselineConfig:
             "intermediate_size": self.intermediate_size,
             "model": self.model.to_dict(),
         }
-
-
-def hybrid_parameter_estimate(config: TepidH1Config) -> dict[str, int]:
-    counts = config.module_counts()
-    delta_parameters = 7 * config.hidden_size**2
-    attention_parameters = _attention_parameters(config)
-    sequence = (
-        counts["delta"] * delta_parameters
-        + (counts["local_attention"] + counts["global_sparse_attention"]) * attention_parameters
-    )
-    dense = counts["dense"] * 3 * config.hidden_size * config.dense_intermediate_size
-    moe_active_per_layer = (
-        config.hidden_size * config.moe_num_experts
-        + config.moe_top_k * 3 * config.hidden_size * config.moe_expert_intermediate_size
-        + 3 * config.hidden_size * config.moe_shared_intermediate_size
-    )
-    moe_physical_per_layer = (
-        config.hidden_size * config.moe_num_experts
-        + config.moe_num_experts * 3 * config.hidden_size * config.moe_expert_intermediate_size
-        + 3 * config.hidden_size * config.moe_shared_intermediate_size
-    )
-    common = _common_parameters(config)
-    return {
-        "common_parameters": common,
-        "sequence_parameters": sequence,
-        "channel_active_parameters": dense + counts["moe"] * moe_active_per_layer,
-        "channel_physical_parameters": dense + counts["moe"] * moe_physical_per_layer,
-        "active_parameters": common + sequence + dense + counts["moe"] * moe_active_per_layer,
-        "physical_parameters": common + sequence + dense + counts["moe"] * moe_physical_per_layer,
-    }
 
 
 def baseline_parameter_estimate(config: TransformerBaselineConfig) -> dict[str, int | float]:
@@ -100,15 +75,11 @@ def comparison_report(config: TepidH1Config) -> dict[str, Any]:
 
 
 def _attention_parameters(config: TepidH1Config) -> int:
-    kv_width = config.num_kv_heads * config.head_dim
-    return 2 * config.hidden_size**2 + 2 * config.hidden_size * kv_width
+    return attention_parameter_count(config)
 
 
 def _common_parameters(config: TepidH1Config) -> int:
-    embeddings = config.vocab_size * config.hidden_size
-    output_head = 0 if config.tie_word_embeddings else embeddings
-    norms_and_scales = config.num_layers * (2 * config.hidden_size + 2) + config.hidden_size
-    return embeddings + output_head + norms_and_scales
+    return common_parameter_count(config)
 
 
 class TransformerBaselineBlock(nn.Module):

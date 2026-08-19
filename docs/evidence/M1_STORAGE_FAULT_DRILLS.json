@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "stage": "M1_storage_fault_qualification",
+  "generated_at": "2026-08-16T06:11:33.684518+00:00",
+  "status": "passed",
+  "passed": true,
+  "config": {
+    "storage_label": "local-filesystem-host-qualification",
+    "environment_scope": "host",
+    "keep_artifacts": false
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.17.0-1018-oracle-aarch64-with-glibc2.39",
+    "run_filesystem_device": 2049,
+    "archive_filesystem_device": 2049,
+    "separate_filesystem_devices": false,
+    "target_storage_evidence": false
+  },
+  "checks": {
+    "archive_corruption_rejected": {
+      "passed": true,
+      "observed": {
+        "verification_error": {
+          "type": "ValueError",
+          "message": "archive object verification failed: step-00000001:.metadata"
+        },
+        "restore_error": {
+          "type": "ValueError",
+          "message": "archive object verification failed: step-00000001:.metadata"
+        },
+        "restore_destination_published": false
+      },
+      "error": null
+    },
+    "source_mutation_rejected": {
+      "passed": true,
+      "observed": {
+        "error": {
+          "type": "ValueError",
+          "message": "checkpoint source changed after registration"
+        },
+        "group_states": [
+          "complete"
+        ]
+      },
+      "error": null
+    },
+    "partial_checkpoint_group_protected": {
+      "passed": true,
+      "observed": {
+        "archive_error": {
+          "type": "ValueError",
+          "message": "checkpoint group is not complete and recoverable"
+        },
+        "selected_artifact_ids": [],
+        "pause_required": true
+      },
+      "error": null
+    },
+    "competing_archiver_rejected": {
+      "passed": true,
+      "observed": {
+        "error": {
+          "type": "RuntimeError",
+          "message": "artifact already has an active lease"
+        },
+        "contested_artifact_id": "step-00000001:.metadata"
+      },
+      "error": null
+    },
+    "stale_gc_plan_rejected": {
+      "passed": true,
+      "observed": {
+        "error": {
+          "type": "RuntimeError",
+          "message": "cleanup plan is stale; generate a new plan"
+        },
+        "manifest_generation": 1
+      },
+      "error": null
+    },
+    "hard_watermark_protected_pause": {
+      "passed": true,
+      "observed": {
+        "used_fraction": 0.95,
+        "pause_required": true,
+        "selected_artifact_ids": []
+      },
+      "error": null
+    },
+    "local_loss_archive_restore": {
+      "passed": true,
+      "observed": {
+        "archive_content_sha256": "c4e8b99053eceddf7e251b4cc95a61bc12037d814f5a4265772dc09383da82bf",
+        "restore_probe_passed": true,
+        "trashed_artifact_ids": [
+          "step-00000001:.metadata",
+          "step-00000001:bundle-manifest.json",
+          "step-00000001:rank-00000.distcp"
+        ],
+        "purged_artifact_ids": [
+          "step-00000001:.metadata",
+          "step-00000001:bundle-manifest.json",
+          "step-00000001:rank-00000.distcp"
+        ],
+        "restored_files": [
+          ".metadata",
+          "bundle-manifest.json",
+          "rank-00000.distcp"
+        ]
+      },
+      "error": null
+    },
+    "archive_unavailable_fail_closed": {
+      "passed": true,
+      "observed": {
+        "error": {
+          "type": "NotADirectoryError",
+          "message": "[Errno 20] Not a directory: '/tmp/tepid-storage-drill-archive-2wqbu_3m/archive_unavailable_fail_closed/fault-drill/.checkpoint-ad5548896c62433bf1a19251.9199e83267ff46c6a23614fd38e42995.partial'"
+        },
+        "local_recovery_file_count": 3
+      },
+      "error": null
+    },
+    "gc_restart_idempotent": {
+      "passed": true,
+      "observed": {
+        "trashed_artifact_ids": [
+          "restart-cache"
+        ],
+        "first_purge": {
+          "schema_version": 1,
+          "deleted_artifact_ids": [
+            "restart-cache"
+          ],
+          "deleted_bytes": 12
+        },
+        "second_purge": {
+          "schema_version": 1,
+          "deleted_artifact_ids": [],
+          "deleted_bytes": 0
+        },
+        "final_state": "deleted"
+      },
+      "error": null
+    },
+    "storage_supervisor_resume_continuity": {
+      "passed": true,
+      "observed": {
+        "interruption": {
+          "type": "RuntimeError",
+          "message": "simulated storage supervisor process loss"
+        },
+        "prior_report_sha256": "7b490a080fc6bd5d58fc968321f3515ab471f2f519577646d45d54b8dc030c5b",
+        "session_count": 2,
+        "prior_session_statuses": [
+          "running"
+        ],
+        "elapsed_seconds": 2.0,
+        "unobserved_time_counted": false
+      },
+      "error": null
+    },
+    "storage_supervisor_stale_training_heartbeat_rejected": {
+      "passed": true,
+      "observed": {
+        "status": "failed",
+        "cycle_count": 0,
+        "error": {
+          "cycle": 1,
+          "occurred_at": "2026-08-16T06:11:25.043571+00:00",
+          "type": "ValueError",
+          "message": "training heartbeat is stale by 1786860685.044 seconds (limit 300.000)"
+        },
+        "qualification_passed": false
+      },
+      "error": null
+    },
+    "joint_soak_training_failure_stops_storage": {
+      "passed": true,
+      "observed": {
+        "status": "training_exited_before_storage",
+        "training_returncode": 2,
+        "storage_termination": {
+          "process": "storage",
+          "pid": 3806601,
+          "signal": "SIGTERM",
+          "forced": false,
+          "returncode": -15
+        },
+        "joint_report_published": true
+      },
+      "error": null
+    },
+    "joint_soak_crash_resume_continuity": {
+      "passed": true,
+      "observed": {
+        "live_orphan_rejection": {
+          "type": "RuntimeError",
+          "message": "prior training process group is still active; terminate it before resume"
+        },
+        "prior_report_preserved_on_rejection": true,
+        "resumed_status": "completed",
+        "session_count": 2,
+        "prior_joint_report_sha256": "928cc2d246b147145319bb56e212b1eb3906c4b282e3f3d58fc55ad3665579b0",
+        "prior_storage_report_sha256": "387a65035d3aada9cb30d38eba2b10d3a91d425b6061afa5697830baf736ebd9",
+        "prior_process_groups_stopped": true
+      },
+      "error": null
+    }
+  },
+  "passed_drill_count": 13,
+  "required_drill_count": 13,
+  "storage": {
+    "cleanup_attempted": true,
+    "cleanup_passed": true,
+    "workspace_retained": false,
+    "run_workspace": null,
+    "archive_workspace": null,
+    "cleanup_errors": []
+  },
+  "elapsed_seconds": 9.058108607307076,
+  "limitations": [
+    "Host scope validates implementation behavior but cannot qualify target durable storage.",
+    "Target evidence requires separate scratch/archive filesystem devices and explicit scope.",
+    "The 24-hour concurrent training and cleanup soak remains an independent gate."
+  ]
+}

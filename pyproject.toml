@@ -23,6 +23,9 @@ dev = [
 tokenizer-eval = [
     "tokenizers>=0.21,<1",
 ]
+cuda-kernels = [
+    "fla-core[cuda]==0.5.2",
+]
 
 [project.scripts]
 tepid-h1 = "tepid_h1.cli:main"

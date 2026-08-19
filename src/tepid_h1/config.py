@@ -144,6 +144,31 @@ class TepidH1Config:
         )
 
     @classmethod
+    def m1_350m(cls) -> TepidH1Config:
+        """M1 scale-up candidate with approximately 350M physical parameters.
+
+        This shape exists to qualify the training and data plane before larger
+        ablations. The global sparse slot remains a short-context reference until
+        its production backend passes the M1 kernel gate.
+        """
+        return cls(
+            vocab_size=81920,
+            hidden_size=1024,
+            num_layers=16,
+            num_query_heads=16,
+            num_kv_heads=4,
+            head_dim=64,
+            local_window=2048,
+            dense_intermediate_size=2368,
+            moe_num_experts=4,
+            moe_top_k=2,
+            moe_expert_intermediate_size=1184,
+            moe_shared_intermediate_size=2368,
+            max_position_embeddings=32768,
+            global_reference_max_tokens=2048,
+        )
+
+    @classmethod
     def reference_28b_a7b(cls) -> TepidH1Config:
         return cls(
             vocab_size=81920,

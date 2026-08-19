@@ -16,6 +16,78 @@ class CLIParserTests(unittest.TestCase):
         args_reference = parser.parse_args(["plan", "--variant", "reference"])
         self.assertEqual(args_reference.variant, "reference")
 
+        args_350m = parser.parse_args(["plan", "--variant", "350m"])
+        self.assertEqual(args_350m.variant, "350m")
+
+    def test_m1_size_report_command(self):
+        from tepid_h1.cli import build_parser
+
+        args = build_parser().parse_args(
+            ["m1-size-report", "--world-size", "16", "--training-tokens", "1000"]
+        )
+
+        self.assertEqual(args.world_size, 16)
+        self.assertEqual(args.training_tokens, 1000)
+
+    def test_token_shard_pack_command(self):
+        from tepid_h1.cli import build_parser
+
+        args = build_parser().parse_args(
+            [
+                "token-shard-pack",
+                "--input",
+                "tokens.jsonl",
+                "--output-directory",
+                "packed",
+                "--corpus-id",
+                "corpus-v1",
+                "--vocab-size",
+                "81920",
+                "--eos-token-id",
+                "2",
+            ]
+        )
+
+        self.assertEqual(args.corpus_id, "corpus-v1")
+        self.assertEqual(args.vocab_size, 81920)
+
+    def test_storage_gc_defaults_to_dry_run(self):
+        from tepid_h1.cli import build_parser
+
+        args = build_parser().parse_args(["storage-gc", "--root", "/tmp/training-storage"])
+
+        self.assertFalse(args.apply)
+        self.assertFalse(args.purge_expired_trash)
+
+    def test_m1_train_defaults_to_fsdp(self):
+        from tepid_h1.cli import build_parser
+
+        args = build_parser().parse_args(["m1-train", "--manifest", "manifest.json"])
+
+        self.assertEqual(args.model_variant, "350m")
+        self.assertEqual(args.delta_backend, "eager")
+        self.assertEqual(args.strategy, "fsdp")
+        self.assertEqual(args.dtype, "bfloat16")
+
+    def test_delta_gdn2_candidate_and_status_commands(self):
+        from tepid_h1.cli import build_parser
+
+        validation = build_parser().parse_args(
+            [
+                "delta-validate",
+                "--candidate",
+                "fla-gdn2",
+                "--device",
+                "cuda",
+                "--dtype",
+                "bfloat16",
+            ]
+        )
+        status = build_parser().parse_args(["delta-kernel-status"])
+
+        self.assertEqual(validation.candidate, "fla-gdn2")
+        self.assertEqual(status.command, "delta-kernel-status")
+
     def test_data_audit_command(self):
         from tepid_h1.cli import build_parser
 
@@ -117,6 +189,25 @@ class CLIIntegrationTests(unittest.TestCase):
         self.assertIn("layers", plan)
         self.assertEqual(plan["config"]["vocab_size"], 4096)
         self.assertEqual(plan["config"]["num_layers"], 8)
+
+    def test_m1_size_report_outputs_static_gate_status(self):
+        import sys
+        from io import StringIO
+        from unittest.mock import patch
+
+        from tepid_h1.cli import main
+
+        with patch.object(
+            sys,
+            "argv",
+            ["tepid-h1", "m1-size-report", "--world-size", "8", "--training-tokens", "1000"],
+        ), patch("sys.stdout", new=StringIO()) as mock_stdout:
+            result = main()
+
+        report = json.loads(mock_stdout.getvalue())
+        self.assertEqual(result, 0)
+        self.assertEqual(report["parameters"]["physical_parameters"], 347_653_152)
+        self.assertFalse(report["gates"]["model_instantiated"])
 
     def test_data_audit_requires_inventory(self):
         from tepid_h1.cli import build_parser

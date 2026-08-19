@@ -9,12 +9,20 @@ import torch
 from torch import Tensor, nn
 
 from ..config import TepidH1Config
-from ..modeling.layers import GatedDeltaMemoryEager, GatedDeltaMemoryReference
+from ..kernels import fla_gdn2_status
+from ..modeling.layers import (
+    GatedDeltaMemoryEager,
+    GatedDeltaMemoryFLA,
+    GatedDeltaMemoryFP32StateReference,
+    GatedDeltaMemoryReference,
+)
 
 
 @dataclass(frozen=True)
 class DeltaBackendValidationConfig:
+    candidate: str = "eager"
     backend: str = "eager"
+    model_variant: str = "smoke"
     device: str = "cpu"
     dtype: str = "float32"
     batch_size: int = 1
@@ -25,14 +33,25 @@ class DeltaBackendValidationConfig:
     verify_gradients: bool = True
 
     def __post_init__(self) -> None:
+        if self.candidate not in {"eager", "fla-gdn2"}:
+            raise ValueError("candidate must be 'eager' or 'fla-gdn2'")
         if self.backend not in {"eager", "inductor"}:
             raise ValueError("backend must be 'eager' or 'inductor'")
+        if self.model_variant not in {"smoke", "350m"}:
+            raise ValueError("model_variant must be 'smoke' or '350m'")
         if self.device not in {"cpu", "cuda"}:
             raise ValueError("device must be 'cpu' or 'cuda'")
         if self.dtype not in {"float32", "bfloat16", "float16"}:
             raise ValueError("dtype must be float32, bfloat16 or float16")
         if self.device == "cpu" and self.dtype != "float32":
             raise ValueError("CPU Delta validation currently requires float32")
+        if self.candidate == "fla-gdn2":
+            if self.backend != "eager":
+                raise ValueError("fla-gdn2 must not be wrapped in torch.compile")
+            if self.device != "cuda":
+                raise ValueError("fla-gdn2 qualification requires CUDA")
+            if self.dtype not in {"bfloat16", "float16"}:
+                raise ValueError("fla-gdn2 qualification requires bfloat16 or float16")
         if self.batch_size <= 0:
             raise ValueError("batch_size must be positive")
         if not 2 <= self.sequence_length <= 8192:
@@ -44,15 +63,44 @@ class DeltaBackendValidationConfig:
 
 
 def validate_delta_backend(config: DeltaBackendValidationConfig) -> dict[str, Any]:
+    """Run one compiler-isolated Delta qualification experiment."""
+    torch.compiler.reset()
+    try:
+        return _validate_delta_backend(config)
+    finally:
+        torch.compiler.reset()
+
+
+def _validate_delta_backend(config: DeltaBackendValidationConfig) -> dict[str, Any]:
     device, dtype = _resolve_device(config)
     tolerance = _tolerance(dtype)
-    model_config = TepidH1Config.smoke()
+    model_config = (
+        TepidH1Config.smoke()
+        if config.model_variant == "smoke"
+        else TepidH1Config.m1_350m()
+    )
 
     torch.manual_seed(config.seed)
-    reference = GatedDeltaMemoryReference(model_config).to(device=device, dtype=dtype)
-    candidate_layer = GatedDeltaMemoryEager(model_config).to(device=device, dtype=dtype)
+    reference: nn.Module
+    candidate_layer: nn.Module
+    if config.candidate == "fla-gdn2":
+        reference = GatedDeltaMemoryFP32StateReference(model_config).to(
+            device=device,
+            dtype=dtype,
+        )
+        candidate_layer = GatedDeltaMemoryFLA(model_config).to(
+            device=device,
+            dtype=dtype,
+        )
+    else:
+        reference = GatedDeltaMemoryReference(model_config).to(device=device, dtype=dtype)
+        candidate_layer = GatedDeltaMemoryEager(model_config).to(device=device, dtype=dtype)
     candidate_layer.load_state_dict(reference.state_dict())
-    candidate = torch.compile(candidate_layer, backend=config.backend, fullgraph=True)
+    candidate = (
+        candidate_layer
+        if config.candidate == "fla-gdn2"
+        else torch.compile(candidate_layer, backend=config.backend, fullgraph=True)
+    )
 
     generator = torch.Generator(device="cpu")
     generator.manual_seed(config.seed + 1)
@@ -71,11 +119,16 @@ def validate_delta_backend(config: DeltaBackendValidationConfig) -> dict[str, An
     )
     reference_input = input_cpu.to(device=device, dtype=dtype).requires_grad_(True)
     candidate_input = input_cpu.to(device=device, dtype=dtype).requires_grad_(True)
-    reference_state = state_cpu.to(device=device, dtype=dtype).requires_grad_(True)
-    candidate_state = state_cpu.to(device=device, dtype=dtype).requires_grad_(True)
+    state_dtype = torch.float32 if config.candidate == "fla-gdn2" else dtype
+    reference_state = state_cpu.to(device=device, dtype=state_dtype).requires_grad_(True)
+    candidate_state = state_cpu.to(device=device, dtype=state_dtype).requires_grad_(True)
 
     reference_output, reference_final_state = reference(reference_input, reference_state)
+    _synchronize(device)
+    first_call_started = time.perf_counter()
     candidate_output, candidate_final_state = candidate(candidate_input, candidate_state)
+    _synchronize(device)
+    candidate_first_call_seconds = time.perf_counter() - first_call_started
     comparisons: dict[str, Any] = {
         "forward_output": _compare(
             reference_output,
@@ -129,11 +182,15 @@ def validate_delta_backend(config: DeltaBackendValidationConfig) -> dict[str, An
     )
     target_hardware_evidence = (
         device.type == "cuda"
-        and config.backend == "inductor"
+        and (config.backend == "inductor" or config.candidate == "fla-gdn2")
         and config.target_device_label is not None
     )
+    m1_width_evidence = config.model_variant == "350m"
+    m1_training_sequence_evidence = config.sequence_length >= 512
+    m1_shape_evidence = m1_width_evidence and m1_training_sequence_evidence
     optimization_qualified = (
         numerical_passed
+        and m1_shape_evidence
         and target_hardware_evidence
         and timing["candidate_over_reference_speedup"] > 1.0
     )
@@ -142,27 +199,44 @@ def validate_delta_backend(config: DeltaBackendValidationConfig) -> dict[str, An
         "experiment": "delta_backend_qualification",
         "config": asdict(config),
         "implementations": {
-            "reference": "GatedDeltaMemoryReference",
-            "candidate": "GatedDeltaMemoryEager",
+            "reference": type(reference).__name__,
+            "candidate": type(candidate_layer).__name__,
         },
-        "environment": _environment(device, dtype),
+        "environment": {
+            **_environment(device, dtype),
+            **(
+                {"fla_gdn2": fla_gdn2_status().to_dict()}
+                if config.candidate == "fla-gdn2"
+                else {}
+            ),
+        },
         "tolerance": tolerance,
         "comparisons": comparisons,
         "numerical_passed": numerical_passed,
         "timing": timing,
+        "compilation": {
+            "lazy_first_call_seconds": candidate_first_call_seconds,
+            "includes_candidate_execution": True,
+        },
         "qualification": {
+            "m1_width_evidence": m1_width_evidence,
+            "m1_training_sequence_evidence": m1_training_sequence_evidence,
+            "m1_shape_evidence": m1_shape_evidence,
             "target_hardware_evidence": target_hardware_evidence,
             "optimization_qualified": optimization_qualified,
             "reason": _qualification_reason(
                 numerical_passed,
+                m1_width_evidence,
+                m1_training_sequence_evidence,
                 target_hardware_evidence,
                 timing["candidate_over_reference_speedup"],
+                candidate=config.candidate,
             ),
         },
         "interpretation": (
-            "The eager backend validates the compiler boundary only. An optimized backend "
-            "is qualified only after numerical parity and positive speedup on a declared "
-            "CUDA target device."
+            "An optimized backend is qualified only after M1-shape numerical parity and "
+            "positive speedup on a declared CUDA target device. The FLA candidate never "
+            "falls back to the Python recurrence."
         ),
     }
 
@@ -346,13 +420,21 @@ def _synchronize(device: torch.device) -> None:
 
 def _qualification_reason(
     numerical_passed: bool,
+    m1_width_evidence: bool,
+    m1_training_sequence_evidence: bool,
     target_hardware_evidence: bool,
     speedup: float,
+    *,
+    candidate: str,
 ) -> str:
     if not numerical_passed:
         return "numerical parity failed"
     if not target_hardware_evidence:
-        return "target CUDA device with the inductor backend was not declared"
+        return f"target CUDA device with the optimized {candidate} path was not declared"
+    if not m1_width_evidence:
+        return "the frozen M1 350M operator width was not validated"
+    if not m1_training_sequence_evidence:
+        return "the M1 training sequence length was not validated"
     if speedup <= 1.0:
         return "candidate did not produce positive target-hardware speedup"
     return "numerical parity and positive declared target-hardware speedup passed"

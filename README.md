@@ -3,15 +3,15 @@
 Tepid-H1 的可执行参考框架。当前版本用于 **M0—M2 原型验证**，不宣称具备正式
 28B 训练或生产推理能力。
 
-## 当前状态 (2026-08-05)
+## 当前状态 (2026-08-19)
 
 | 指标 | 状态 |
 |------|------|
-| 测试 | 410 通过，8 跳过 |
-| Mypy | 0 错误 |
-| Ruff | 0 错误 |
-| 覆盖率 | 91% |
-| 提交 | 48 次 (8月以来) |
+| 测试 | 550 通过，8 跳过 |
+| Mypy | 54 个源码文件，0 错误 |
+| Ruff | 全部源码，0 错误 |
+| 覆盖率 | 未重新统计（分布式子进程证据不计入单元覆盖率） |
+| M1 350M 进度 | 87% |
 
 ## 阶段门进展
 
@@ -29,6 +29,7 @@ Tepid-H1 的可执行参考框架。当前版本用于 **M0—M2 原型验证**�
 - 绑定审计清单的固定小语料、重复试验与不确定性统计的混合/基线配对报告；
 - 显式 CPU/CUDA 与精度契约、CUDA 同步计时和峰值显存记录；
 - Delta 候选后端的前向、状态、梯度、分块一致性与目标设备加速资格门；
+- 与现有递推公式一致的 FLA 0.5.2 GDN-2 生产候选、失败关闭检查和分布式训练选择；
 - 有界输入、固定核心版本和治理语料校验的 Hugging Face ZeroGPU Space 包；
 - 已验证的 ZeroGPU BF16、报告下载与 Bucket 持久化执行证据；
 - 外置 Agent Runtime、Policy、Tool、Verifier 协议与可复用参考实现；
@@ -74,6 +75,31 @@ PYTHONPATH=src python -m tepid_h1.cli data-audit configs/data_inventory.example.
 
 真实 Tokenizer 对比的输入与命令约定见 `docs/M0_DATA_GOVERNANCE.md`。
 
+M1 350M 静态配置与预算（无需 PyTorch）：
+
+```bash
+PYTHONPATH=src python3 -m tepid_h1.cli plan --variant 350m
+PYTHONPATH=src python3 -m tepid_h1.cli m1-size-report --world-size 8
+```
+
+该报告只关闭配置与静态预算门；当前执行进度和未关闭的 GPU/分布式门见
+`docs/M1_350M_EXECUTION.md`。
+
+M1 训练、归档、动态清理和恢复操作见 `docs/M1_350M_RUNBOOK.md`。
+Delta 生产候选的数值、编译成本与暂不接入结论见 `docs/M1_DELTA_KERNEL_REPORT.md`。
+
+一键复现 CPU 双进程、checkpoint 写前磁盘准入、协调抢占、有界自动重启、残片清理和
+精确续训控制面资格门：
+
+```bash
+.venv/bin/tepid-h1 m1-host-qualify \
+  --world-size 2 \
+  --report docs/evidence/M1_HOST_QUALIFICATION.json
+```
+
+默认会在报告生成前删除受控 token 数据、模型状态、checkpoint 和临时归档；仅显式
+`--keep-artifacts` 时保留诊断工作区。
+
 ## 目录
 
 ```text
@@ -82,9 +108,15 @@ src/tepid_h1/
   modeling/             正确性参考模型
   agent/                外置 Agent Runtime 协议、执行循环与参考实现
   data/                 数据治理、去污染、Tokenizer 对比与语料统计
+  distributed/          torchrun、DDP/FSDP 与分布式 checkpoint
+  kernels/              可选 FLA GDN-2 生产算子适配与资格检查
+  qualification/        M1 主机资格矩阵与精确恢复对照
+  storage/              归档、水位、租约、两阶段清理与监督器
 configs/
   stage_gates.json      分阶段验收门
 docs/
   ARCHITECTURE.md       实现边界与后端替换约定
+  M1_350M_RUNBOOK.md    350M 训练、动态清理与恢复操作手册
+  M1_DELTA_KERNEL_REPORT.md  Delta 候选资格与回退决策
 tests/                  配置、Runtime、模型与数据工具测试
 ```

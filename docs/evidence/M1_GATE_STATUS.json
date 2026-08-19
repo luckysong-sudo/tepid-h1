@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "stage": "M1_350m_runtime_go_no_go",
+  "generated_at": "2026-08-16T06:11:35.582513+00:00",
+  "decision": "NO-GO",
+  "passed": false,
+  "criteria": {
+    "physical_parameters": 347653152,
+    "model_vocab_size": 81920,
+    "tokenizer_vocab_size": 80000,
+    "fla_core_version": "0.5.2",
+    "minimum_world_size": 2,
+    "minimum_sequence_length": 512,
+    "minimum_target_steps_per_architecture": 100,
+    "minimum_storage_soak_seconds": 86400,
+    "maximum_training_heartbeat_age_seconds": 300,
+    "joint_training_storage_supervisor_required": true,
+    "minimum_end_to_end_speedup": 1.0,
+    "required_target_training_metadata": [
+      "qualification_id",
+      "code_revision",
+      "peak_flops_per_device",
+      "hardware_signature_sha256"
+    ],
+    "required_training_safety": [
+      "atomic_progress_report",
+      "cross_rank_loss_finite_vote",
+      "cross_rank_gradient_finite_vote",
+      "optimizer_step_after_global_finite_vote",
+      "coordinated_preemption_checkpoint",
+      "automatic_verified_checkpoint_selection",
+      "checkpoint_storage_admission_before_write"
+    ],
+    "required_storage_fault_drills": [
+      "archive_corruption_rejected",
+      "source_mutation_rejected",
+      "partial_checkpoint_group_protected",
+      "competing_archiver_rejected",
+      "stale_gc_plan_rejected",
+      "hard_watermark_protected_pause",
+      "local_loss_archive_restore",
+      "archive_unavailable_fail_closed",
+      "gc_restart_idempotent",
+      "storage_supervisor_resume_continuity",
+      "storage_supervisor_stale_training_heartbeat_rejected",
+      "joint_soak_training_failure_stops_storage",
+      "joint_soak_crash_resume_continuity"
+    ],
+    "target_storage_requires_separate_filesystem_devices": true
+  },
+  "sources": {
+    "host": {
+      "path": "/home/ubuntu/Tepid-H1/docs/evidence/M1_HOST_QUALIFICATION.json",
+      "provided": true,
+      "loaded": true,
+      "sha256": "bf37ec1a13353a2f5b412bf09cc1fbfdbe059f5c4f29b3140d0b5a81f41f7f5b",
+      "error": null
+    },
+    "data": {
+      "path": null,
+      "provided": false,
+      "loaded": false,
+      "sha256": null,
+      "error": "report path was not provided"
+    },
+    "delta": {
+      "path": null,
+      "provided": false,
+      "loaded": false,
+      "sha256": null,
+      "error": "report path was not provided"
+    },
+    "dense_training": {
+      "path": null,
+      "provided": false,
+      "loaded": false,
+      "sha256": null,
+      "error": "report path was not provided"
+    },
+    "hybrid_training": {
+      "path": null,
+      "provided": false,
+      "loaded": false,
+      "sha256": null,
+      "error": "report path was not provided"
+    },
+    "storage_soak": {
+      "path": null,
+      "provided": false,
+      "loaded": false,
+      "sha256": null,
+      "error": "report path was not provided"
+    },
+    "soak_supervisor": {
+      "path": null,
+      "provided": false,
+      "loaded": false,
+      "sha256": null,
+      "error": "report path was not provided"
+    },
+    "storage_drills": {
+      "path": "/home/ubuntu/Tepid-H1/docs/evidence/M1_STORAGE_FAULT_DRILLS.json",
+      "provided": true,
+      "loaded": true,
+      "sha256": "3d53576457887f2949b2dcd50fe362fe5844f021746a06221de8c8e6a7988d14",
+      "error": null
+    }
+  },
+  "gates": {
+    "host_control_plane": {
+      "passed": true,
+      "reasons": [],
+      "observed": {
+        "hybrid_parameters": 347653152,
+        "architectures": [
+          "dense-baseline",
+          "hybrid"
+        ],
+        "workspace_retained": false
+      }
+    },
+    "data_qualification": {
+      "passed": false,
+      "reasons": [
+        "M1 data qualification report is missing"
+      ],
+      "observed": {}
+    },
+    "delta_target_cuda": {
+      "passed": false,
+      "reasons": [
+        "target-CUDA Delta qualification report is missing"
+      ],
+      "observed": {}
+    },
+    "dense_target_fsdp": {
+      "passed": false,
+      "reasons": [
+        "dense-baseline target FSDP training report is missing"
+      ],
+      "observed": {}
+    },
+    "hybrid_target_fsdp": {
+      "passed": false,
+      "reasons": [
+        "hybrid target FSDP training report is missing"
+      ],
+      "observed": {}
+    },
+    "end_to_end_performance": {
+      "passed": false,
+      "reasons": [
+        "both target training reports are required for throughput comparison"
+      ],
+      "observed": {}
+    },
+    "storage_24h_cleanup": {
+      "passed": false,
+      "reasons": [
+        "24-hour storage soak report is missing"
+      ],
+      "observed": {}
+    },
+    "storage_fault_drills": {
+      "passed": false,
+      "reasons": [
+        "storage fault drills must run with target environment scope",
+        "scratch and durable archive drills must use separate filesystem devices",
+        "target_storage_evidence must be true"
+      ],
+      "observed": {
+        "storage_label": "local-filesystem-host-qualification",
+        "environment_scope": "host",
+        "separate_filesystem_devices": false,
+        "passed_drill_count": 13,
+        "required_drill_count": 13
+      }
+    }
+  },
+  "passed_gate_count": 1,
+  "required_gate_count": 8,
+  "missing_or_failed_gates": [
+    "data_qualification",
+    "delta_target_cuda",
+    "dense_target_fsdp",
+    "hybrid_target_fsdp",
+    "end_to_end_performance",
+    "storage_24h_cleanup",
+    "storage_fault_drills"
+  ],
+  "limitations": [
+    "The decision applies only to the content-addressed input reports.",
+    "GO closes this data/runtime/storage evidence set, not the complete M1 stage.",
+    "Long-context quality, multi-node failure recovery and remaining kernel gates are separate.",
+    "Later scale and production-release stages remain outside this report."
+  ]
+}

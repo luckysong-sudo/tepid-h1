@@ -11,6 +11,7 @@ from ..config import ChannelMixer, SequenceMixer, TepidH1Config
 from .layers import (
     AttentionState,
     GatedDeltaMemoryEager,
+    GatedDeltaMemoryFLA,
     GlobalSparseAttentionReference,
     GQAAttentionNative,
     MoERouterStats,
@@ -34,7 +35,12 @@ def _causal_lm_loss(logits: Tensor, input_ids: Tensor, labels: Tensor, vocab_siz
 
 class TepidH1Block(nn.Module):
     def __init__(
-        self, config: TepidH1Config, sequence: SequenceMixer, channel: ChannelMixer
+        self,
+        config: TepidH1Config,
+        sequence: SequenceMixer,
+        channel: ChannelMixer,
+        *,
+        delta_backend: str = "eager",
     ) -> None:
         super().__init__()
         self.sequence_kind = sequence
@@ -45,7 +51,13 @@ class TepidH1Block(nn.Module):
         self.beta = nn.Parameter(torch.full((), 0.1))
 
         if sequence is SequenceMixer.DELTA:
-            self.sequence_mixer: nn.Module = GatedDeltaMemoryEager(config)
+            delta_implementations: dict[str, type[nn.Module]] = {
+                "eager": GatedDeltaMemoryEager,
+                "fla-gdn2": GatedDeltaMemoryFLA,
+            }
+            if delta_backend not in delta_implementations:
+                raise ValueError("delta_backend must be eager or fla-gdn2")
+            self.sequence_mixer = delta_implementations[delta_backend](config)
         elif sequence is SequenceMixer.LOCAL_ATTENTION:
             self.sequence_mixer = GQAAttentionNative(config, local_window=config.local_window)
         else:
@@ -92,12 +104,19 @@ class TepidH1Output:
 
 
 class TepidH1Model(nn.Module):
-    def __init__(self, config: TepidH1Config) -> None:
+    def __init__(self, config: TepidH1Config, *, delta_backend: str = "eager") -> None:
         super().__init__()
         self.config = config
+        self.delta_backend = delta_backend
         self.token_embeddings = nn.Embedding(config.vocab_size, config.hidden_size)
         self.layers = nn.ModuleList(
-            TepidH1Block(config, layer.sequence, layer.channel) for layer in config.layer_plan
+            TepidH1Block(
+                config,
+                layer.sequence,
+                layer.channel,
+                delta_backend=delta_backend,
+            )
+            for layer in config.layer_plan
         )
         self.final_norm = RMSNorm(config.hidden_size, config.rms_norm_eps)
         self.apply(self._initialize)
@@ -177,10 +196,10 @@ class TepidH1Model(nn.Module):
 
 
 class TepidH1CausalLM(nn.Module):
-    def __init__(self, config: TepidH1Config) -> None:
+    def __init__(self, config: TepidH1Config, *, delta_backend: str = "eager") -> None:
         super().__init__()
         self.config = config
-        self.model = TepidH1Model(config)
+        self.model = TepidH1Model(config, delta_backend=delta_backend)
         self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=False)
         if config.tie_word_embeddings:
             self.lm_head.weight = self.model.token_embeddings.weight

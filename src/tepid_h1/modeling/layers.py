@@ -7,6 +7,7 @@ from torch import Tensor, nn
 from torch.nn import functional as F
 
 from tepid_h1.config import TepidH1Config
+from tepid_h1.kernels import run_fla_gdn2
 
 
 class RMSNorm(nn.Module):
@@ -135,8 +136,13 @@ class GatedDeltaMemoryReference(nn.Module):
         """Initialize or validate delta state tensor. Returns validated state."""
         batch_size = x.shape[0]
         if state is None:
-            return GatedDeltaMemoryReference(config).initial_state(
-                batch_size, device=x.device, dtype=x.dtype
+            return torch.zeros(
+                batch_size,
+                config.num_query_heads,
+                config.head_dim,
+                config.head_dim,
+                device=x.device,
+                dtype=x.dtype,
             )
         expected = (batch_size, config.num_query_heads, config.head_dim, config.head_dim)
         if tuple(state.shape) != expected:
@@ -219,6 +225,97 @@ class GatedDeltaMemoryEager(GatedDeltaMemoryReference):
 
         mixed = torch.stack(outputs, dim=1).reshape(batch_size, sequence_length, hidden_size)
         return self.out_proj(mixed), state
+
+
+class GatedDeltaMemoryFP32StateReference(GatedDeltaMemoryReference):
+    """GDN-2 oracle using the FP32 recurrent-state contract required by FLA."""
+
+    def forward(self, x: Tensor, state: Tensor | None = None) -> tuple[Tensor, Tensor]:
+        batch_size, sequence_length, hidden_size = x.shape
+        projected = self.in_proj(x).view(
+            batch_size,
+            sequence_length,
+            self.num_heads,
+            6,
+            self.head_dim,
+        )
+        q, k, v, raw_decay, raw_erase, raw_write = projected.unbind(dim=3)
+        q = F.normalize(q, dim=-1)
+        k = F.normalize(k, dim=-1)
+        log_decay = (-F.softplus(raw_decay.float())).to(raw_decay.dtype).float()
+        erase = torch.sigmoid(raw_erase).float()
+        write = torch.sigmoid(raw_write).float()
+        q_float = q.float()
+        k_float = k.float()
+        v_float = v.float()
+
+        expected = (batch_size, self.num_heads, self.head_dim, self.head_dim)
+        if state is None:
+            state = torch.zeros(expected, device=x.device, dtype=torch.float32)
+        elif tuple(state.shape) != expected:
+            raise ValueError(f"delta state shape must be {expected}, got {tuple(state.shape)}")
+        elif state.device != x.device or state.dtype != torch.float32:
+            raise ValueError("FLA-compatible delta state must use the input device and float32")
+
+        outputs: list[Tensor] = []
+        for step in range(sequence_length):
+            key = k_float[:, step]
+            decayed_state = log_decay[:, step].exp().unsqueeze(-1) * state
+            old_value = torch.matmul(
+                (erase[:, step] * key).unsqueeze(-2),
+                decayed_state,
+            ).squeeze(-2)
+            correction = write[:, step] * v_float[:, step] - old_value
+            state = decayed_state + key.unsqueeze(-1) * correction.unsqueeze(-2)
+            output = torch.matmul(q_float[:, step].unsqueeze(-2), state).squeeze(-2)
+            outputs.append(output)
+
+        mixed = torch.stack(outputs, dim=1).reshape(
+            batch_size,
+            sequence_length,
+            hidden_size,
+        )
+        return self.out_proj(mixed.to(x.dtype)), state
+
+
+class GatedDeltaMemoryFLA(GatedDeltaMemoryReference):
+    """Pinned FLA GDN-2 adapter preserving Tepid-H1 parameters and state orientation."""
+
+    def forward(self, x: Tensor, state: Tensor | None = None) -> tuple[Tensor, Tensor]:
+        batch_size, sequence_length, hidden_size = x.shape
+        projected = self.in_proj(x).view(
+            batch_size,
+            sequence_length,
+            self.num_heads,
+            6,
+            self.head_dim,
+        )
+        q, k, v, raw_decay, raw_erase, raw_write = projected.unbind(dim=3)
+        q = F.normalize(q, dim=-1)
+        k = F.normalize(k, dim=-1)
+        log_decay = (-F.softplus(raw_decay.float())).to(raw_decay.dtype)
+        erase = torch.sigmoid(raw_erase)
+        write = torch.sigmoid(raw_write)
+
+        expected = (batch_size, self.num_heads, self.head_dim, self.head_dim)
+        if state is None:
+            state = torch.zeros(expected, device=x.device, dtype=torch.float32)
+        elif tuple(state.shape) != expected:
+            raise ValueError(f"delta state shape must be {expected}, got {tuple(state.shape)}")
+        elif state.device != x.device or state.dtype != torch.float32:
+            raise ValueError("FLA GDN-2 state must use the input device and float32")
+
+        mixed, final_state = run_fla_gdn2(
+            q,
+            k,
+            v,
+            log_decay,
+            erase,
+            write,
+            state,
+        )
+        mixed = mixed.reshape(batch_size, sequence_length, hidden_size)
+        return self.out_proj(mixed), final_state
 
 
 class GQAAttentionReference(nn.Module):

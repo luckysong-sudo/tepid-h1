@@ -50,8 +50,9 @@ bundle pins the Tepid-H1 core revision, bounds public inputs, binds the syntheti
 its audited digest and returns a downloadable JSON report.
 
 Hugging Face currently documents that ZeroGPU does not support runtime `torch.compile`.
-Accordingly, the Space runs the CUDA paired smoke only. `delta-validate --backend inductor`
-requires a conventional CUDA runner until an ahead-of-time compiled candidate is provided.
+Accordingly, the Space runs the CUDA paired smoke only. Inductor validation and the pinned FLA
+GDN-2 dependency image require a conventional CUDA runner; the public Space cannot close the M1
+Delta production gate.
 
 The current smoke configuration is intentionally tiny. A successful CUDA report proves
 device compatibility and measurement plumbing only; it is not the M1 350M target-hardware

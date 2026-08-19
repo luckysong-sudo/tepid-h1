@@ -5,6 +5,23 @@ from tepid_h1.config import ChannelMixer, SequenceMixer, TepidH1Config
 
 
 class ConfigTests(unittest.TestCase):
+    def test_m1_350m_shape_matches_stage_scale(self) -> None:
+        config = TepidH1Config.m1_350m()
+
+        self.assertEqual(config.hidden_size, 1024)
+        self.assertEqual(config.num_layers, 16)
+        self.assertEqual(config.max_position_embeddings, 32768)
+        self.assertEqual(
+            config.module_counts(),
+            {
+                "delta": 10,
+                "local_attention": 4,
+                "global_sparse_attention": 2,
+                "dense": 12,
+                "moe": 4,
+            },
+        )
+
     def test_reference_counts_match_design(self) -> None:
         config = TepidH1Config.reference_28b_a7b()
         self.assertEqual(

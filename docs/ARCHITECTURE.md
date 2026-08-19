@@ -29,6 +29,12 @@ and state layout while replacing three per-token `einsum` calls with two batched
 reads and one fused erase/write rank-one update. `GatedDeltaMemoryReference` remains the
 correctness oracle.
 
+`GatedDeltaMemoryFLA` is the pinned production candidate. It maps the same six projected tensors
+to Flash Linear Attention's GDN-2 chunk kernel, whose recurrence exactly matches the Tepid-H1
+erase/write equation. The adapter keeps parameter names and `[K,V]` orientation unchanged but uses
+an FP32 recurrent state as required by FLA. It is unavailable unless `fla-core[cuda]==0.5.2`,
+Triton and CUDA satisfy the fail-closed kernel contract. ADR 0001 records the decision and gate.
+
 ## Delta state convention
 
 The reference stores each head state as `[key_dim, value_dim]`. Decay acts on the key

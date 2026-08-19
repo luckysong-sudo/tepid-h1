@@ -11,6 +11,8 @@ from .baseline import (
 from .layers import (
     AttentionState,
     GatedDeltaMemoryEager,
+    GatedDeltaMemoryFLA,
+    GatedDeltaMemoryFP32StateReference,
     GatedDeltaMemoryReference,
     GlobalSparseAttentionReference,
     GQAAttentionNative,
@@ -25,6 +27,8 @@ __all__ = [
     "GQAAttentionNative",
     "GQAAttentionReference",
     "GatedDeltaMemoryEager",
+    "GatedDeltaMemoryFLA",
+    "GatedDeltaMemoryFP32StateReference",
     "GatedDeltaMemoryReference",
     "GlobalSparseAttentionReference",
     "RoutedMoEReference",
